@@ -15,8 +15,8 @@
           <h2 id="assistant-heading">Ask Forest Evidence Peer</h2>
           <span class="scope-tag">Open Agentic Web 0.3</span>
         </div>
-        <p class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules.</p>
-        <p class="assistant-note">Model calls run only with your selected provider below. Cross-origin <code>check_plots</code> execution runs inside this origin's browser bridge frame without uploading plot data.</p>
+        <p id="assistant-desc" class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules.</p>
+        <p id="assistant-note" class="assistant-note">Model calls run only with your selected provider below. Cross-origin <code>check_plots</code> execution runs inside this origin's browser bridge frame without uploading plot data.</p>
         <p id="assistant-status" role="status">Connecting assistant...</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -30,34 +30,65 @@
 
       <main class="content">
         <header class="hero">
+          <div class="utility-strip">
+            <nav class="peer-nav" aria-label="Plotline agentic web origins">
+              <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
+              <a id="nav-evidence" class="peer-pill active" href="https://plotline-eudr-evidence.pages.dev/" aria-current="page">Evidence Peer</a>
+              <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
+            </nav>
+            <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+              <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+            </div>
+          </div>
+
           <div class="hero-top">
             <h1>Plotline Forest Evidence Peer</h1>
             <span id="cov-badge" class="status-pill">Checking AOI...</span>
           </div>
-          <p class="hero-sub">Static, verifiable EUDR convergence-of-evidence peer for <strong>Dak Lak Province, Vietnam (Buon Ma Thuot East Edge)</strong>. Evaluates plots locally in the browser against public JRC GFC2020 (10 m) and Hansen GFC post-2020 loss (30 m) rasters using <code>@canopy-peer/check</code>.</p>
+          <p id="hero-sub" class="hero-sub">Static, verifiable EUDR convergence-of-evidence peer for <strong>Dak Lak Province, Viet Nam (Ea Tu)</strong>. Evaluates plots locally in the browser against public JRC GFC2020 (10 m) and Hansen GFC post-2020 loss (30 m) rasters using <code>@canopy-peer/check</code>.</p>
           <div id="tile-metrics" class="metric-strip" aria-label="AOI pixel breakdown">
-            <div class="metric-item"><span class="metric-label">Total Grid Pixels</span><strong id="m-total" class="mono">-</strong></div>
-            <div class="metric-item"><span class="metric-label">Forest 2020 Baseline</span><strong id="m-forest" class="mono">-</strong></div>
-            <div class="metric-item"><span class="metric-label">Deforestation Risk</span><strong id="m-risk" class="mono text-risk">-</strong></div>
-            <div class="metric-item"><span class="metric-label">Non-Forest Post-2020 Loss</span><strong id="m-amber" class="mono text-amber">-</strong></div>
+            <div class="metric-item"><span id="lbl-m-total" class="metric-label">Total Grid Pixels</span><strong id="m-total" class="mono">-</strong></div>
+            <div class="metric-item"><span id="lbl-m-forest" class="metric-label">Forest 2020 Baseline</span><strong id="m-forest" class="mono">-</strong></div>
+            <div class="metric-item"><span id="lbl-m-risk" class="metric-label">Deforestation Risk</span><strong id="m-risk" class="mono text-risk">-</strong></div>
+            <div class="metric-item"><span id="lbl-m-amber" class="metric-label">Non-Forest Post-2020 Loss</span><strong id="m-amber" class="mono text-amber">-</strong></div>
           </div>
         </header>
 
         <section class="panel" aria-labelledby="viewer-heading">
           <div class="panel-head">
             <h2 id="viewer-heading">AOI Satellite &amp; Raster Explorer</h2>
-            <span id="hover-readout" class="mono readout">Hover canvas to inspect pixel byte</span>
           </div>
 
           <div class="layer-bar" role="group" aria-label="Raster visibility layers">
-            <label class="layer-toggle"><input id="layer-basemap" type="checkbox" checked> Sentinel-2 Imagery</label>
-            <label class="layer-toggle"><input id="layer-forest" type="checkbox" checked> Forest 2020 (JRC)</label>
-            <label class="layer-toggle"><input id="layer-amber" type="checkbox" checked> Non-Forest Tree Loss</label>
-            <label class="layer-toggle"><input id="layer-risk" type="checkbox" checked> Deforestation Risk Overlap</label>
+            <label class="layer-toggle"><input id="layer-basemap" type="checkbox" checked> <span id="lbl-layer-basemap">Sentinel-2 Imagery</span></label>
+            <label class="layer-toggle"><input id="layer-forest" type="checkbox" checked> <span id="lbl-layer-forest">Forest 2020 (JRC)</span></label>
+            <label class="layer-toggle"><input id="layer-amber" type="checkbox" checked> <span id="lbl-layer-amber">Non-Forest Tree Loss</span></label>
+            <label class="layer-toggle"><input id="layer-risk" type="checkbox" checked> <span id="lbl-layer-risk">Loss on 2020 Forest</span></label>
           </div>
 
-          <div class="canvas-stage">
-            <canvas id="evidence-canvas" width="722" height="720" aria-label="Interactive forest evidence raster tile"></canvas>
+          <div class="explorer-grid">
+            <div class="canvas-stage">
+              <canvas id="evidence-canvas" width="722" height="720" aria-label="Interactive forest evidence raster tile"></canvas>
+            </div>
+            <aside class="explorer-side" aria-label="Raster legend and cursor readout">
+              <div>
+                <h3 id="legend-heading">Layer Legend</h3>
+                <ul class="ev-legend-list">
+                  <li><span class="ev-swatch forest" aria-hidden="true"></span><span id="leg-ev-forest">Forest 2020 (JRC)</span></li>
+                  <li><span class="ev-swatch amber" aria-hidden="true"></span><span id="leg-ev-amber">Non-Forest Tree Loss</span></li>
+                  <li><span class="ev-swatch risk" aria-hidden="true"></span><span id="leg-ev-risk">Loss on 2020 Forest</span></li>
+                </ul>
+              </div>
+              <div class="pixel-inspector-box">
+                <h3 id="pixel-box-title">Map Cursor Readout</h3>
+                <span id="hover-readout" class="mono readout">Move cursor over map to inspect local forest cover; click any spot to run a test screen.</span>
+              </div>
+              <p id="scale-note" class="muted-note">Grid: 10.0 x 10.0 km AOI | 1 px = ~27.7 m (~0.077 ha)</p>
+            </aside>
           </div>
 
           <p id="basemap-attribution" class="attribution-line">Deterministic convergence screening against public baselines; not a legal determination under Reg. (EU) 2023/1115.</p>
@@ -65,20 +96,23 @@
 
         <section class="panel" aria-labelledby="probe-heading">
           <div class="panel-head">
-            <h2 id="probe-heading">Local Coordinate Probe (<code>check_plots</code>)</h2>
-            <span class="scope-tag">Zero Server Upload</span>
+            <h2 id="probe-heading">Local Coordinate Probe (check_plots)</h2>
+            <span id="probe-tag" class="scope-tag">Zero Server Upload</span>
           </div>
-          <p class="panel-sub">Test how the browser verifier evaluates any WGS84 point inside or outside the published AOI bounds.</p>
+          <p id="probe-sub" class="panel-sub">Test how the browser verifier evaluates any WGS84 point inside or outside the published AOI bounds.</p>
           <div class="probe-presets">
-            <button id="preset-risk" type="button" class="btn-secondary">Load Risk Pixel Sample</button>
-            <button id="preset-amber" type="button" class="btn-secondary">Load Non-Forest Loss Sample</button>
-            <button id="preset-oob" type="button" class="btn-secondary">Load Outside-AOI Sample</button>
+            <button id="preset-risk" type="button" class="btn-secondary"><span class="btn-label">Load Risk Pixel Sample</span></button>
+            <button id="preset-amber" type="button" class="btn-secondary"><span class="btn-label">Load Non-Forest Loss Sample</span></button>
+            <button id="preset-oob" type="button" class="btn-secondary"><span class="btn-label">Load Outside-AOI Sample</span></button>
           </div>
           <form id="probe-form" class="probe-form">
-            <label>Latitude <input id="probe-lat" type="number" step="0.000001" required></label>
-            <label>Longitude <input id="probe-lon" type="number" step="0.000001" required></label>
-            <label>Area (ha) <input id="probe-ha" type="number" step="0.05" min="0.05" max="100" value="2.2" required></label>
-            <button id="probe-submit" type="submit" class="btn-primary">Run Browser Screen</button>
+            <label><span id="lbl-lat">Latitude</span> <input id="probe-lat" type="number" step="0.000001" required></label>
+            <label><span id="lbl-lon">Longitude</span> <input id="probe-lon" type="number" step="0.000001" required></label>
+            <label><span id="lbl-ha">Area (ha)</span> <input id="probe-ha" type="number" step="0.05" min="0.05" max="100" value="2.2" required></label>
+            <button id="probe-submit" type="submit" class="btn-primary">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/></svg>
+              <span class="btn-label">Run Browser Screen</span>
+            </button>
           </form>
           <div id="probe-result" class="probe-result" hidden>
             <div class="probe-result-head">
@@ -92,19 +126,19 @@
         <section class="panel" aria-labelledby="coverage-heading">
           <h2 id="coverage-heading">Published AOI Provenance &amp; Verdict Reference</h2>
           <dl id="coverage-summary" class="meta-grid">
-            <dt>AOI ID</dt><dd id="cov-id" class="mono">-</dd>
-            <dt>Region</dt><dd id="cov-region">Dak Lak Province, Vietnam (Buon Ma Thuot East Edge)</dd>
-            <dt>Bounding Box</dt><dd id="cov-bbox" class="mono">-</dd>
-            <dt>Cutoff Basis</dt><dd id="cov-basis">31 December 2020 (Reg. (EU) 2023/1115 as amended by Reg. (EU) 2025/2650)</dd>
-            <dt>Datasets</dt><dd id="cov-sources">Loading sources...</dd>
-            <dt>Evidence SHA-256</dt><dd id="cov-hash" class="mono">-</dd>
+            <dt id="lbl-aoi-id">AOI ID</dt><dd id="cov-id" class="mono">-</dd>
+            <dt id="lbl-region">Region</dt><dd id="cov-region">Dak Lak Province, Viet Nam (Ea Tu)</dd>
+            <dt id="lbl-bbox">Bounding Box</dt><dd id="cov-bbox" class="mono">-</dd>
+            <dt id="lbl-cutoff">Cutoff Basis</dt><dd id="cov-basis">31 December 2020 (Reg. (EU) 2023/1115 as amended by Reg. (EU) 2025/2650)</dd>
+            <dt id="lbl-sources">Datasets</dt><dd id="cov-sources">Loading sources...</dd>
+            <dt id="lbl-sha">Evidence SHA-256</dt><dd id="cov-hash" class="mono">-</dd>
           </dl>
           <ul id="verdict-list" class="verdict-list"></ul>
         </section>
 
         <section class="panel" aria-labelledby="deploy-heading">
-          <h2 id="deploy-heading">Publish Your Own <code>canopy-peer</code> Region</h2>
-          <p class="panel-sub">Any agricultural cooperative, NGO, or GIS maintainer can crop another bounding box from public COGs and host an independent Open Agentic Web peer on static CDN storage at $0 cost.</p>
+          <h2 id="deploy-heading">Publish Your Own canopy-peer Region</h2>
+          <p id="deploy-sub" class="panel-sub">Any agricultural cooperative, NGO, or GIS maintainer can crop another bounding box from public COGs and host an independent Open Agentic Web peer on static CDN storage at $0 cost.</p>
           <pre class="cli-block mono">canopy-build --bbox &lt;minLon,minLat,maxLon,maxLat&gt; --out ./aoi-data --aoi-id &lt;id&gt;
 canopy-basemap --index ./aoi-data/index.json --out ./aoi-data --auto-stac
 canopy-scaffold --out ./my-peer --evidence ./aoi-data --brand "&lt;Peer Name&gt;"</pre>

@@ -3,12 +3,17 @@ import { BuyerStore } from "../script.js";
 const FORBIDDEN_KEYS = new Set([
   "farmer_roster",
   "farmer_name",
+  "farmer_names",
   "farmers",
+  "national_ids_and_phones",
+  "national_id",
+  "phone",
+  "farmgate_prices_vnd",
   "farmgate_price",
   "farmgate_prices",
   "price_vnd",
-  "national_id",
-  "phone",
+  "internal_notes",
+  "cooperative_margin_notes",
 ]);
 
 export class WriteWindow {

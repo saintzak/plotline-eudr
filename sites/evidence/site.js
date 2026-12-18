@@ -1,10 +1,11 @@
+import { App } from "./script.js";
+
 export class AssistantMount {
   static GREETING = "I can inspect AOI satellite coverage, baseline dataset SHA-256 hashes, and explain EUDR screening verdict codes.";
 
   static DIALOGS = {};
 
   static async start() {
-    const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -18,19 +19,13 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
-      if (status) {
-        status.textContent = needsKey
-          ? "Assistant needs your AI provider key. Add it in AI model settings below."
-          : "Assistant connected to this page.";
-      }
+      App.page.setAssistantState(needsKey ? "status_needs_key" : "status_connected");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
-      if (status) {
-        status.textContent = "The assistant could not load. You can still inspect the AOI coverage directly.";
-      }
+      App.page.setAssistantState("status_error");
       console.error("Assistant startup failed", error);
       return null;
     }

@@ -12,11 +12,11 @@
     <div class="page-shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <div class="assistant-head">
-          <h2 id="assistant-heading">Ask Buyer Intake Desk</h2>
-          <span class="scope-tag">HS 0901 Desk</span>
+          <h2 id="assistant-heading">Ask Hanseatic Roasters</h2>
+          <span id="assistant-tag" class="scope-tag">HS 0901 Intake</span>
         </div>
-        <p class="assistant-desc">Inspect published HS 0901 coffee due-diligence rules, Article 9 geolocation thresholds, and accepted vs rejected data keys.</p>
-        <p class="assistant-note">Model calls run only with your selected AI provider below. Incoming cooperative dossiers always confirm inside this site's own window first.</p>
+        <p id="assistant-desc" class="assistant-desc">Inspect published HS 0901 coffee due-diligence rules, Article 9 geolocation thresholds, and accepted vs rejected data keys.</p>
+        <p id="assistant-note" class="assistant-note">Model calls run only with your selected AI provider below. Incoming cooperative dossiers always confirm inside this site's own window first.</p>
         <p id="assistant-status" role="status">Connecting assistant...</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -30,6 +30,21 @@
 
       <main class="content">
         <header class="hero">
+          <div class="utility-strip">
+            <nav class="peer-nav" aria-label="Plotline agentic web origins">
+              <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
+              <a id="nav-evidence" class="peer-pill" href="https://plotline-eudr-evidence.pages.dev/">Evidence Peer</a>
+              <a id="nav-buyer" class="peer-pill active" href="https://plotline-eudr-buyer.pages.dev/" aria-current="page">Buyer Intake</a>
+            </nav>
+            <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+              <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+            </div>
+          </div>
+
           <div class="hero-top">
             <div class="brand-lockup">
               <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
@@ -37,47 +52,47 @@
                 <path d="M8 10h12M8 14h12M8 18h7" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
               </svg>
               <div>
-                <h1>Hanseatic Roasters GmbH - EUDR Intake</h1>
-                <p class="hero-meta">Hamburg, Germany | Medium / Large EU Operator | Commodity HS 0901 Coffee</p>
+                <h1 id="hero-title">Hanseatic Roasters GmbH - EUDR Intake</h1>
+                <p id="hero-meta" class="hero-meta">Hamburg, Germany | Medium / Large EU Operator | Commodity HS 0901 Coffee</p>
               </div>
             </div>
-            <span class="status-pill">Article 9 Intake Active</span>
+            <span id="hero-pill" class="status-pill">Article 9 Intake Active</span>
           </div>
-          <p class="hero-sub">Publishes machine-readable EUDR intake criteria and accepts minimal Article 9 export-lot dossiers through a browser-gated write window. Farmer rosters, phones, and farmgate prices are actively rejected by schema validation.</p>
+          <p id="hero-sub" class="hero-sub">Publishes machine-readable EUDR intake criteria and accepts minimal Article 9 export-lot dossiers through a browser-gated write window. Farmer rosters, phones, and farmgate prices are actively rejected by schema validation.</p>
         </header>
 
-        <section class="panel" aria-labelledby="contract-heading">
+        <section class="panel panel-contract" aria-labelledby="contract-heading">
           <h2 id="contract-heading">Article 9 Allowed vs Prohibited Data Contract</h2>
-          <p class="panel-sub">Both peers agree on a strict data minimization boundary enforced inside <code>WriteWindow.hasForbiddenKeys()</code> before any receipt is saved.</p>
+          <p id="contract-sub" class="panel-sub">Both peers agree on a strict data minimization boundary enforced automatically inside the buyer confirmation window before any receipt is saved.</p>
           <div class="contract-split">
             <div class="contract-col allowed">
-              <h3>Accepted Article 9 Dossier Fields</h3>
+              <h3 id="allowed-head">Accepted Article 9 Dossier Fields</h3>
               <ul id="contract-disclosed" class="field-list mono"></ul>
             </div>
             <div class="contract-col blocked">
-              <h3>Withheld &amp; Schema-Rejected Private Keys</h3>
+              <h3 id="blocked-head">Withheld &amp; Schema-Rejected Private Keys</h3>
               <ul id="contract-withheld" class="field-list mono"></ul>
             </div>
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="req-heading">
+        <section class="panel panel-rules" aria-labelledby="req-heading">
           <h2 id="req-heading">Regulatory &amp; Geolocation Parameters (HS 0901)</h2>
           <dl id="req-grid" class="meta-grid">
-            <dt>Regulation</dt><dd id="req-reg">Loading...</dd>
-            <dt>Effective Date</dt><dd id="req-date" class="mono">2026-12-30</dd>
-            <dt>Deforestation Cutoff</dt><dd id="req-cutoff" class="mono">2020-12-31</dd>
-            <dt>Country Context</dt><dd id="req-origin">-</dd>
-            <dt>Geolocation Rules</dt><dd id="req-geo">Point (&gt;= 6 decimal places) for &lt;= 4 ha; full Polygon for &gt; 4 ha</dd>
+            <dt id="lbl-reg">Regulation</dt><dd id="req-reg">Loading...</dd>
+            <dt id="lbl-date">Effective Date</dt><dd id="req-date" class="mono">2026-12-30</dd>
+            <dt id="lbl-cutoff">Deforestation Cutoff</dt><dd id="req-cutoff" class="mono">2020-12-31</dd>
+            <dt id="lbl-origin">Country Context</dt><dd id="req-origin">-</dd>
+            <dt id="lbl-geo">Geolocation Rules</dt><dd id="req-geo">Point (&gt;= 6 decimal places) for &lt;= 4 ha; full Polygon for &gt; 4 ha</dd>
           </dl>
         </section>
 
-        <section class="panel" aria-labelledby="ledger-heading">
+        <section id="buyer-ledger-panel" class="panel panel-ledger" aria-labelledby="ledger-heading">
           <div class="card-head">
             <h2 id="ledger-heading">Received Dossiers Ledger (Origin LocalStorage)</h2>
             <button id="clear-dossiers" type="button" class="secondary">Clear Local Intake</button>
           </div>
-          <p class="muted-note">Only lots explicitly accepted in this origin's confirmation popup are persisted here.</p>
+          <p id="ledger-note" class="muted-note">Only lots explicitly accepted in this origin's confirmation popup are persisted here.</p>
           <div id="dossier-list" class="dossier-list"></div>
         </section>
       </main>

@@ -1,7 +1,8 @@
 import { App, BUYER_BRIDGE_URL } from "./script.js";
+import { t } from "./i18n.js";
 
 export class AssistantMount {
-  static GREETING = "I can inspect lot VN-DL-0412, focus flagged plots, rebalance excluded plots, consult the evidence and buyer peers, or send the minimal dossier after your confirmation.";
+  static GREETING = "I can inspect the active coffee export lot, focus flagged plots, rebalance excluded plots, consult the evidence and buyer peers, or send the minimal dossier after your confirmation.";
 
   static DIALOGS = {
     send_dossier: {
@@ -13,7 +14,6 @@ export class AssistantMount {
   };
 
   static async start() {
-    const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -31,15 +31,13 @@ export class AssistantMount {
         onReview: AssistantMount.review,
       });
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+      App.page.setAssistantState(needsKey ? "status_needs_key" : "status_connected");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
-      status.textContent = "The assistant could not load. You can still use the workbench directly.";
+      App.page.setAssistantState("status_error");
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -126,54 +124,72 @@ export class AssistantMount {
   }
 
   static openDialog(item, content, resolve) {
+    const lang = App.page.lang || "en";
+    const lotState = App.page.getLot();
+    const isSendBlocked = item.action === "send_dossier" && (lotState.risk_refs.length > 0 || lotState.pending_refs.length > 0);
     const dialog = document.createElement("dialog");
     dialog.className = "assistant-review";
     dialog.setAttribute("aria-labelledby", "assistant-review-title");
 
     const heading = document.createElement("h2");
     heading.id = "assistant-review-title";
-    heading.textContent = content.title;
+    heading.textContent = item.action === "send_dossier" ? t(lang, "review_title") : content.title;
     heading.tabIndex = -1;
     heading.autofocus = true;
 
     const sentence = document.createElement("p");
-    sentence.textContent = content.sentence;
+    sentence.textContent = item.action === "send_dossier" ? t(lang, "review_sentence") : content.sentence;
     dialog.append(heading, sentence);
+
+    if (isSendBlocked) {
+      const warn = document.createElement("p");
+      warn.className = "review-blocked-warn";
+      warn.textContent = lotState.risk_refs.length > 0
+        ? t(lang, "review_blocked_warn", { refs: lotState.risk_refs.join(", ") })
+        : t(lang, "review_pending_warn", { refs: lotState.pending_refs.join(", ") });
+      dialog.append(warn);
+    }
 
     if (item.action === "send_dossier") {
       const split = document.createElement("div");
       split.className = "review-split";
 
-      const left = document.createElement("div");
-      left.className = "review-col disclosed";
-      const leftHead = document.createElement("h3");
-      leftHead.textContent = "Disclosed to Buyer (Article 9)";
-      const leftList = document.createElement("ul");
-      for (const field of ["lot_id, commodity, hs_code", "harvest_window, total_net_kg", "plots_article9_geolocation", "evidence_sha256"]) {
-        const li = document.createElement("li");
-        li.textContent = field;
-        leftList.append(li);
-      }
-      left.append(leftHead, leftList);
+      const disclosedItems = [
+        [t(lang, "field_disclosed_meta"), "lot_id, commodity, hs_code"],
+        [t(lang, "field_disclosed_net"), "harvest_window, total_net_kg"],
+        [t(lang, "field_disclosed_geo"), "plots_article9_geolocation"],
+        [t(lang, "field_disclosed_sha"), "evidence_sha256"],
+      ];
+      const withheldItems = App.page.getWithheldFieldKeys().map((key) => [t(lang, `field_${key}`), key]);
 
-      const right = document.createElement("div");
-      right.className = "review-col withheld";
-      const rightHead = document.createElement("h3");
-      rightHead.textContent = "Withheld Locally (Never Sent)";
-      const rightList = document.createElement("ul");
-      for (const field of ["farmer_roster & names", "national_ids_and_phones", "farmgate_prices_vnd", "internal_notes"]) {
-        const li = document.createElement("li");
-        li.textContent = field;
-        rightList.append(li);
-      }
-      right.append(rightHead, rightList);
-      split.append(left, right);
+      const buildCol = (cls, headKey, itemsList) => {
+        const col = document.createElement("div");
+        col.className = `review-col ${cls}`;
+        const h3 = document.createElement("h3");
+        h3.textContent = t(lang, headKey);
+        const ul = document.createElement("ul");
+        for (const [label, key] of itemsList) {
+          const li = document.createElement("li");
+          const code = document.createElement("code");
+          code.className = "mono key-cap";
+          code.textContent = key;
+          li.append(document.createTextNode(`${label} `), code);
+          ul.append(li);
+        }
+        col.append(h3, ul);
+        return col;
+      };
+
+      split.append(
+        buildCol("disclosed", "review_disclosed_head", disclosedItems),
+        buildCol("withheld", "review_withheld_head", withheldItems),
+      );
       dialog.append(split);
     }
 
     const exact = document.createElement("details");
     const exactLabel = document.createElement("summary");
-    exactLabel.textContent = "Technical details";
+    exactLabel.textContent = t(lang, "review_tech_details");
     const exactText = document.createElement("pre");
     exactText.textContent = content.exact;
     exact.append(exactLabel, exactText);
@@ -194,9 +210,11 @@ export class AssistantMount {
     }
 
     const confirmButton = document.createElement("button");
-    confirmButton.textContent = content.confirm;
+    confirmButton.className = isSendBlocked ? "secondary" : "accent";
+    confirmButton.textContent = item.action === "send_dossier" ? t(lang, "review_confirm") : content.confirm;
     confirmButton.addEventListener("click", () => {
-      if (item.action === "send_dossier") {
+      // Do not open buyer popup when lot is still blocked so zero flagged coords leave the browser.
+      if (item.action === "send_dossier" && !isSendBlocked) {
         const popup = window.open(BUYER_BRIDGE_URL, "plotline-buyer-intake", "popup,width=760,height=700");
         App.page.setPendingBuyerPopup(popup);
       }
@@ -206,7 +224,7 @@ export class AssistantMount {
     const declineButton = document.createElement("button");
     declineButton.className = "assistant-decline";
     declineButton.setAttribute("data-d", "decline");
-    declineButton.textContent = content.decline;
+    declineButton.textContent = item.action === "send_dossier" ? t(lang, "review_decline") : content.decline;
     declineButton.addEventListener("click", () => dialog.close("decline"));
 
     dialog.addEventListener("close", () => {

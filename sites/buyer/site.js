@@ -1,10 +1,11 @@
+import { App } from "./script.js";
+
 export class AssistantMount {
   static GREETING = "I can share Hanseatic Roasters' HS 0901 EUDR intake rules, geolocation thresholds, and Article 9 field scope.";
 
   static DIALOGS = {};
 
   static async start() {
-    const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -18,15 +19,13 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+      App.page.setAssistantState(needsKey ? "status_needs_key" : "status_connected");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
-      status.textContent = "The assistant could not load. You can still inspect intake requirements directly.";
+      App.page.setAssistantState("status_error");
       console.error("Assistant startup failed", error);
       return null;
     }

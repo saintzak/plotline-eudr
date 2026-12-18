@@ -1,4 +1,28 @@
 import { checkPlots, loadIndex } from "./lib/canopy-check.mjs";
+import { SUPPORTED_LANGS, localeFor, t } from "./i18n.js";
+
+function getInitialLang() {
+  try {
+    if (typeof location !== "undefined") {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q && SUPPORTED_LANGS.includes(q)) {
+        if (typeof sessionStorage !== "undefined") sessionStorage.setItem("plotline_lang_v1", q);
+        return q;
+      }
+    }
+    const saved = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("plotline_lang_v1") : null;
+    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  } catch {
+    // Ignore URL or storage read restrictions.
+  }
+  return "en";
+}
+
+function withLangUrl(base, lang) {
+  const url = new URL(base);
+  if (lang && lang !== "en") url.searchParams.set("lang", lang);
+  return url.href;
+}
 
 export const VERDICT_CATALOG = {
   clear: {
@@ -29,7 +53,7 @@ export const VERDICT_CATALOG = {
 
 export const COVERAGE_FALLBACK = {
   aoi_id: "vn-dak-lak-east-01",
-  region: "Dak Lak Province, Vietnam (Buon Ma Thuot East Edge)",
+  region: "Dak Lak Province, Viet Nam (Ea Tu)",
   status: "loading",
   cutoff_date: "2020-12-31",
   rule_basis: "Regulation (EU) 2023/1115 as amended by Regulation (EU) 2025/2650",
@@ -49,7 +73,28 @@ class EvidenceEngine {
     this.basemapImage = null;
     this.basemapMeta = null;
     this.pin = null;
+    this.lang = getInitialLang();
+    this.assistantStateKey = null;
     this.sampleCoords = { risk: null, amber: null, oob: null };
+  }
+
+  setAssistantState(key) {
+    this.assistantStateKey = key;
+    if (typeof document !== "undefined") {
+      const el = document.querySelector("#assistant-status");
+      if (el && key) el.textContent = t(this.lang, key);
+    }
+  }
+
+  setLang(code) {
+    if (!SUPPORTED_LANGS.includes(code)) return;
+    this.lang = code;
+    try {
+      sessionStorage.setItem("plotline_lang_v1", code);
+    } catch {
+      // Ignore storage write restrictions.
+    }
+    this.renderPage();
   }
 
   async init() {
@@ -292,22 +337,96 @@ class EvidenceEngine {
     }
   }
 
+  applyLanguageChrome() {
+    const L = this.lang;
+    document.documentElement.lang = L;
+    document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+      const on = btn.dataset.lang === L;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const setNav = (selector, base) => {
+      const el = document.querySelector(selector);
+      if (el) el.href = withLangUrl(base, L);
+    };
+    setNav("#nav-workbench", "https://plotline-eudr.pages.dev/");
+    setNav("#nav-evidence", "https://plotline-eudr-evidence.pages.dev/");
+    setNav("#nav-buyer", "https://plotline-eudr-buyer.pages.dev/");
+
+    const setText = (selector, key, vars) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = t(L, key, vars);
+    };
+    setText("#nav-workbench", "nav_workbench");
+    setText("#nav-evidence", "nav_evidence");
+    setText("#nav-buyer", "nav_buyer");
+    setText("#assistant-heading", "assistant_heading");
+    setText("#assistant-desc", "assistant_desc");
+    setText("#assistant-note", "assistant_note");
+    if (this.assistantStateKey) setText("#assistant-status", this.assistantStateKey);
+    setText("#hero-sub", "hero_sub", { region: this.coverage.region });
+    setText("#lbl-m-total", "m_total");
+    setText("#lbl-m-forest", "m_forest");
+    setText("#lbl-m-risk", "m_risk");
+    setText("#lbl-m-amber", "m_amber");
+    setText("#viewer-heading", "viewer_heading");
+    setText("#hover-readout", "hover_hint");
+    setText("#legend-heading", "legend_title");
+    setText("#pixel-box-title", "pixel_box_title");
+    setText("#scale-note", "scale_note");
+    setText("#leg-ev-forest", "layer_forest");
+    setText("#leg-ev-amber", "layer_amber");
+    setText("#leg-ev-risk", "layer_risk");
+    setText("#lbl-layer-basemap", "layer_basemap");
+    setText("#lbl-layer-forest", "layer_forest");
+    setText("#lbl-layer-amber", "layer_amber");
+    setText("#lbl-layer-risk", "layer_risk");
+    setText("#probe-heading", "probe_heading");
+    setText("#probe-tag", "probe_tag");
+    setText("#probe-sub", "probe_sub");
+    setText("#preset-risk .btn-label", "preset_risk");
+    setText("#preset-amber .btn-label", "preset_amber");
+    setText("#preset-oob .btn-label", "preset_oob");
+    setText("#lbl-lat", "lbl_lat");
+    setText("#lbl-lon", "lbl_lon");
+    setText("#lbl-ha", "lbl_ha");
+    setText("#probe-submit .btn-label", "btn_probe");
+    setText("#coverage-heading", "cov_heading");
+    setText("#lbl-aoi-id", "lbl_aoi_id");
+    setText("#lbl-region", "lbl_region");
+    setText("#lbl-bbox", "lbl_bbox");
+    setText("#lbl-cutoff", "lbl_cutoff");
+    setText("#lbl-sources", "lbl_sources");
+    setText("#lbl-sha", "lbl_sha");
+    setText("#deploy-heading", "deploy_heading");
+    setText("#deploy-sub", "deploy_sub");
+  }
+
   renderPage() {
     if (typeof document === "undefined") return;
+    const L = this.lang;
+    this.applyLanguageChrome();
     const cov = this.coverage;
     const badge = document.querySelector("#cov-badge");
     if (badge) {
       badge.textContent = cov.status === "live_raster"
-        ? `Live Tile (${cov.grid?.w}x${cov.grid?.h})`
-        : "Index Loading";
+        ? t(L, "badge_live", { w: cov.grid?.w, h: cov.grid?.h })
+        : t(L, "badge_loading");
     }
 
     const stats = cov.stats || {};
-    const fmt = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString("en-US") : "-");
-    document.querySelector("#m-total").textContent = fmt(stats.total_pixels);
-    document.querySelector("#m-forest").textContent = fmt(stats.forest2020_pixels);
-    document.querySelector("#m-risk").textContent = fmt(stats.deforestation_risk_pixels);
-    document.querySelector("#m-amber").textContent = fmt(stats.non_forest_post2020_loss_pixels);
+    const fmtInt = new Intl.NumberFormat(localeFor(L));
+    const fmtHa = new Intl.NumberFormat(localeFor(L), { maximumFractionDigits: 0 });
+    const fmtStat = (n) => {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "-";
+      const ha = num * 0.077;
+      return t(L, "px_ha_stat", { px: fmtInt.format(num), ha: fmtHa.format(ha) });
+    };
+    document.querySelector("#m-total").textContent = Number.isFinite(Number(stats.total_pixels)) ? fmtInt.format(Number(stats.total_pixels)) : "-";
+    document.querySelector("#m-forest").textContent = fmtStat(stats.forest2020_pixels);
+    document.querySelector("#m-risk").textContent = fmtStat(stats.deforestation_risk_pixels);
+    document.querySelector("#m-amber").textContent = fmtStat(stats.non_forest_post2020_loss_pixels);
 
     document.querySelector("#cov-id").textContent = cov.aoi_id;
     document.querySelector("#cov-region").textContent = cov.region;
@@ -344,6 +463,11 @@ class EvidenceEngine {
 
   bindEvents() {
     if (typeof document === "undefined") return;
+    document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.lang) this.setLang(btn.dataset.lang);
+      });
+    });
     for (const id of ["#layer-basemap", "#layer-forest", "#layer-amber", "#layer-risk"]) {
       document.querySelector(id)?.addEventListener("change", () => this.renderCanvas());
     }

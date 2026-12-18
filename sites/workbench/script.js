@@ -1,4 +1,28 @@
 import { ActionBridgeClient, setActionWindowPrompt } from "./runtime/action-transport.js";
+import { SUPPORTED_LANGS, localeFor, t } from "./i18n.js";
+
+function getInitialLang() {
+  try {
+    if (typeof location !== "undefined") {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q && SUPPORTED_LANGS.includes(q)) {
+        if (typeof sessionStorage !== "undefined") sessionStorage.setItem("plotline_lang_v1", q);
+        return q;
+      }
+    }
+    const saved = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("plotline_lang_v1") : null;
+    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  } catch {
+    // Ignore URL or storage read restrictions.
+  }
+  return "en";
+}
+
+function withLangUrl(base, lang) {
+  const url = new URL(base);
+  if (lang && lang !== "en") url.searchParams.set("lang", lang);
+  return url.href;
+}
 
 export const EVIDENCE_ORIGIN = "https://plotline-eudr-evidence.pages.dev";
 export const EVIDENCE_BRIDGE_URL = `${EVIDENCE_ORIGIN}/bridge/action-bridge.html`;
@@ -11,7 +35,7 @@ export const BUYER_NETWORK_URL = `${BUYER_ORIGIN}/buyer_intake`;
 const AOI_BBOX = [108.28, 12.60, 108.37025, 12.69];
 const SVG_W = 1083;
 const SVG_H = 1080;
-const WITHHELD_FIELDS = ["farmer_roster", "farmgate_prices_vnd", "national_ids_and_phones", "internal_notes"];
+const WITHHELD_FIELDS = ["farmer_roster", "national_ids_and_phones", "farmgate_prices_vnd", "internal_notes"];
 
 const MIXED_GEOJSON_SAMPLE = {
   type: "FeatureCollection",
@@ -19,12 +43,12 @@ const MIXED_GEOJSON_SAMPLE = {
   features: [
     {
       type: "Feature",
-      properties: { ref: "GEO-01", area_ha: 2.2, kg: 490, farmer_name: "Y Nuen Eban (Local)", price_vnd: 114000, note: "Plot near forest edge" },
+      properties: { ref: "GEO-01", area_ha: 2.2, kg: 490, farmer_name: "Grower G-01 (Synthetic)", price_vnd: 114000, note: "Plot near forest edge" },
       geometry: { type: "Point", coordinates: [108.304125, 12.670875] },
     },
     {
       type: "Feature",
-      properties: { ref: "GEO-02", area_ha: 2.2, kg: 440, farmer_name: "H'Ju Nie (Local)", price_vnd: 113500, note: "Macadamia intercrop pruning" },
+      properties: { ref: "GEO-02", area_ha: 2.2, kg: 440, farmer_name: "Grower G-02 (Synthetic)", price_vnd: 113500, note: "Macadamia intercrop pruning" },
       geometry: { type: "Point", coordinates: [108.327125, 12.681875] },
     },
     {
@@ -169,17 +193,50 @@ class WorkbenchPage {
     this.excludedRefs = new Set();
     this.undoStack = [];
     this.focusedRefs = new Set();
+    this.hoveredRef = null;
     this.selectedRef = "P-017";
     this.activeFilter = "all";
+    this.showAllRoster = false;
+    this.blockedSendNotice = null;
     this.ledger = [];
     this.consentHook = null;
     this.reviewHook = null;
     this.pendingBuyerPopup = null;
     this.lastLiveVerification = null;
+    this.lang = getInitialLang();
+    this.assistantStateKey = null;
     this.mapView = { zoom: 1, panX: 0, panY: 0, showBasemap: true, showOverlay: true };
   }
 
+  getWithheldFieldKeys() {
+    return [...WITHHELD_FIELDS];
+  }
+
+  setAssistantState(key) {
+    this.assistantStateKey = key;
+    if (typeof document !== "undefined") {
+      const el = document.querySelector("#assistant-status");
+      if (el && key) el.textContent = t(this.lang, key);
+    }
+  }
+
+  setLang(code) {
+    if (!SUPPORTED_LANGS.includes(code)) return;
+    this.lang = code;
+    this.blockedSendNotice = null;
+    try {
+      sessionStorage.setItem("plotline_lang_v1", code);
+    } catch {
+      // Ignore storage write restrictions.
+    }
+    this.render();
+  }
+
   async init() {
+    if (typeof window !== "undefined" && window.innerWidth <= 640) {
+      const det = document.querySelector("#notice-details");
+      if (det) det.open = false;
+    }
     this.bindUiEvents();
     await this.loadInitialData();
   }
@@ -199,7 +256,7 @@ class WorkbenchPage {
         lot_id: "VN-DL-0412",
         cooperative: "Ea Tu Robusta Cooperative (Synthetic)",
         province: "Dak Lak Province",
-        commune: "East Buon Ma Thuot / Krong Pac Border",
+        commune: "Ea Tu, Dak Lak",
         commodity: "Coffee (Robusta green beans)",
         hs_code: "0901",
         harvest_window: "2026-11 / 2026-12",
@@ -234,6 +291,8 @@ class WorkbenchPage {
     this.excludedRefs = new Set();
     this.undoStack = [];
     this.focusedRefs = new Set();
+    this.hoveredRef = null;
+    this.blockedSendNotice = null;
     this.lastLiveVerification = null;
     this.activeFilter = "all";
     this.selectDefaultPlot();
@@ -343,6 +402,7 @@ class WorkbenchPage {
     } else {
       this.excludedRefs.add(ref);
     }
+    this.blockedSendNotice = null;
     this.selectedRef = ref;
     this.render();
   }
@@ -362,6 +422,7 @@ class WorkbenchPage {
         this.excludedRefs.add(ref);
       }
     }
+    this.blockedSendNotice = null;
     this.render();
     const after = this.getLot();
     return {
@@ -449,21 +510,25 @@ class WorkbenchPage {
   }
 
   getDossierDetails(args = {}) {
+    const L = this.lang || "en";
+    const fmt = new Intl.NumberFormat(localeFor(L));
     const state = this.getLot();
     const details = {
-      "Destination": BUYER_ORIGIN,
-      "Lot ID": String(args?.lot_id || state.lot_id),
-      "Disclosed Payload": `${state.total_net_kg} kg across ${state.active_plot_count} active plots (Article 9 geolocations + evidence SHA-256)`,
-      "Withheld Locally": WITHHELD_FIELDS.join(", "),
+      [t(L, "review_dest_label")]: t(L, "dest_hanseatic"),
+      [t(L, "review_lot_label")]: String(args?.lot_id || state.lot_id),
+      [t(L, "review_payload_label")]: t(L, "review_payload_val", {
+        kg: fmt.format(state.total_net_kg),
+        count: fmt.format(state.active_plot_count),
+      }),
     };
     if (args?.recipient_note) {
-      details["Recipient Note"] = String(args.recipient_note);
+      details[t(L, "review_note_label")] = String(args.recipient_note);
     }
     if (!state.ready_for_export) {
       if (state.risk_refs.length > 0) {
-        details["Readiness Notice"] = `Lot currently has ${state.risk_refs.length} deforestation_risk plot(s): ${state.risk_refs.join(", ")}. Buyer intake enforces clean lots.`;
+        details[t(L, "review_notice_label")] = t(L, "review_blocked_warn", { refs: state.risk_refs.join(", ") });
       } else if (state.pending_refs.length > 0) {
-        details["Readiness Notice"] = `Lot has ${state.pending_refs.length} unscreened plot(s) (${state.pending_refs.join(", ")}). Re-verify with evidence peer first.`;
+        details[t(L, "review_notice_label")] = t(L, "review_pending_warn", { refs: state.pending_refs.join(", ") });
       }
     }
     return details;
@@ -539,6 +604,15 @@ class WorkbenchPage {
     if (typeof window === "undefined") {
       return { ok: false, reason: "Dossier handoff requires a browser window." };
     }
+    const state = this.getLot();
+    if (state.risk_refs.length > 0 || state.pending_refs.length > 0) {
+      if (preopened && !preopened.closed) preopened.close();
+      const refs = state.risk_refs.length > 0 ? state.risk_refs.join(", ") : state.pending_refs.join(", ");
+      const reason = t(this.lang, "send_blocked_hint", { refs });
+      this.blockedSendNotice = reason;
+      this.render();
+      return { ok: false, status: "blocked", reason };
+    }
     const payload = this.buildMinimalBuyerPayload(args);
     const requestId = context?.requestId || crypto.randomUUID();
     const client = new ActionBridgeClient(BUYER_BRIDGE_URL, "Hanseatic Roasters GmbH");
@@ -568,6 +642,7 @@ class WorkbenchPage {
       if (timeoutId !== null) clearTimeout(timeoutId);
 
       if (outcome?.ok) {
+        this.blockedSendNotice = null;
         this.ledger.unshift({
           receipt_id: outcome.receipt_id,
           lot_id: outcome.lot_id,
@@ -589,10 +664,14 @@ class WorkbenchPage {
           },
         };
       }
+      if (preopened && !preopened.closed) preopened.close();
+      const errMsg = outcome?.reason || "Buyer window declined or did not complete.";
+      this.blockedSendNotice = errMsg;
+      this.render();
       return {
         ok: false,
         status: outcome?.status || "declined",
-        reason: outcome?.reason || "Buyer window declined or did not complete.",
+        reason: errMsg,
       };
     } finally {
       setActionWindowPrompt(null);
@@ -601,6 +680,15 @@ class WorkbenchPage {
   }
 
   async triggerManualSend() {
+    const state = this.getLot();
+    if (state.risk_refs.length > 0 || state.pending_refs.length > 0) {
+      const refs = state.risk_refs.length > 0 ? state.risk_refs.join(", ") : state.pending_refs.join(", ");
+      const reason = t(this.lang, "send_blocked_hint", { refs });
+      this.blockedSendNotice = reason;
+      this.render();
+      document.querySelector("#btn-rebalance")?.focus();
+      return { ok: false, status: "blocked", reason };
+    }
     const lotId = this.lot?.lot_id || "VN-DL-0412";
     const items = [{
       action: "send_dossier",
@@ -630,26 +718,27 @@ class WorkbenchPage {
     if (overlayImg) overlayImg.style.display = this.mapView.showOverlay ? "block" : "none";
     if (zoomEl) zoomEl.textContent = `${Math.round(this.mapView.zoom * 100)}%`;
 
+    const scaleLine = document.querySelector("#map-scale-line");
+    if (scaleLine) {
+      scaleLine.style.width = `${Math.min(136, Math.round(58 * this.mapView.zoom))}px`;
+    }
+
     const svg = document.querySelector("#map-svg");
     if (!svg || !this.lot) return;
 
     const defs = svgEl("defs");
     const hatch = svgEl("pattern", {
       id: "hatch-risk",
-      width: 10,
-      height: 10,
+      width: 12,
+      height: 12,
       patternTransform: "rotate(45 0 0)",
       patternUnits: "userSpaceOnUse",
     });
     hatch.append(
-      svgEl("rect", { width: 10, height: 10, fill: "#d92d20" }),
-      svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: "#ffffff", "stroke-width": 2.4, "stroke-opacity": 0.45 }),
+      svgEl("rect", { width: 12, height: 12, fill: "#d92d20" }),
+      svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 12, stroke: "#ffffff", "stroke-width": 3, "stroke-opacity": 0.52 }),
     );
-    const shadow = svgEl("filter", { id: "callout-shadow", x: "-10%", y: "-20%", width: "130%", height: "160%" });
-    shadow.append(
-      svgEl("feDropShadow", { dx: 0, dy: 2, stdDeviation: 3, "flood-color": "#101814", "flood-opacity": 0.38 }),
-    );
-    defs.append(hatch, shadow);
+    defs.append(hatch);
 
     const nodes = [defs];
 
@@ -706,33 +795,33 @@ class WorkbenchPage {
           // Ignore malformed ring
         }
       } else if (plot.verdict === "deforestation_risk") {
-        const s = 17;
+        const s = 22;
         const pts = `${cx},${cy - s} ${cx + s},${cy} ${cx},${cy + s} ${cx - s},${cy}`;
         g.append(
           svgEl("polygon", {
             points: pts,
             fill: excluded ? "#f3f4f6" : "url(#hatch-risk)",
-            "fill-opacity": excluded ? 0.55 : 0.96,
+            "fill-opacity": excluded ? 0.55 : 0.98,
             stroke: "#ffffff",
-            "stroke-width": 3.5,
+            "stroke-width": 4.2,
           }),
           svgEl("polygon", {
             points: pts,
             fill: "none",
             stroke: excluded ? "#6b7280" : "#7f1d1d",
-            "stroke-width": 2,
+            "stroke-width": 2.2,
             "stroke-dasharray": excluded ? "5 3" : "",
           }),
         );
       } else if (plot.verdict === "loss_not_forest_2020") {
-        const s = 15;
-        const pts = `${cx},${cy - s} ${cx + s * 0.92},${cy + s * 0.8} ${cx - s * 0.92},${cy + s * 0.8}`;
+        const s = 18;
+        const pts = `${cx},${cy - s} ${cx + s * 0.94},${cy + s * 0.82} ${cx - s * 0.94},${cy + s * 0.82}`;
         g.append(
           svgEl("polygon", {
             points: pts,
             fill: excluded ? "#e5e7eb" : "#d97706",
             stroke: "#ffffff",
-            "stroke-width": 3,
+            "stroke-width": 3.4,
           }),
         );
       } else if (plot.pending_screen || plot.verdict === "pending_screen") {
@@ -740,10 +829,10 @@ class WorkbenchPage {
           svgEl("circle", {
             cx,
             cy,
-            r: selected ? 13 : 10.5,
+            r: selected ? 15 : 12,
             fill: "#64748b",
             stroke: "#ffffff",
-            "stroke-width": 2.6,
+            "stroke-width": 3,
             "stroke-dasharray": "4 3",
           }),
         );
@@ -752,10 +841,10 @@ class WorkbenchPage {
           svgEl("circle", {
             cx,
             cy,
-            r: selected ? 13 : 10.5,
+            r: selected ? 15 : 11.5,
             fill: excluded ? "rgba(156, 163, 175, 0.45)" : "#14967f",
             stroke: "#ffffff",
-            "stroke-width": 2.6,
+            "stroke-width": 3,
             "stroke-dasharray": excluded ? "4 3" : "",
           }),
         );
@@ -763,8 +852,8 @@ class WorkbenchPage {
 
       if (excluded) {
         g.append(
-          svgEl("line", { x1: cx - 7, y1: cy - 7, x2: cx + 7, y2: cy + 7, stroke: "#374151", "stroke-width": 2.4 }),
-          svgEl("line", { x1: cx + 7, y1: cy - 7, x2: cx - 7, y2: cy + 7, stroke: "#374151", "stroke-width": 2.4 }),
+          svgEl("line", { x1: cx - 8, y1: cy - 8, x2: cx + 8, y2: cy + 8, stroke: "#374151", "stroke-width": 2.8 }),
+          svgEl("line", { x1: cx + 8, y1: cy - 8, x2: cx - 8, y2: cy + 8, stroke: "#374151", "stroke-width": 2.8 }),
         );
       }
 
@@ -773,68 +862,60 @@ class WorkbenchPage {
           svgEl("circle", {
             cx,
             cy,
-            r: 25,
+            r: 30,
             fill: "none",
             stroke: "#ffffff",
-            "stroke-width": 3.2,
+            "stroke-width": 3.8,
             class: "plot-focus-halo",
           }),
           svgEl("circle", {
             cx,
             cy,
-            r: 28,
+            r: 34,
             fill: "none",
-            stroke: plot.verdict === "deforestation_risk" ? "#d92d20" : "#184a37",
-            "stroke-width": 2.2,
+            stroke: plot.verdict === "deforestation_risk" ? "#f97066" : "#184a37",
+            "stroke-width": 2.6,
             "stroke-dasharray": "6 4",
           }),
         );
       }
 
-      // Render at most 4 focal map callouts so symbols never drown in overlapping badges.
+      // Show readable halo labels only on focal, polygon, or selected plots so dots never overcrowd.
       let calloutText = null;
-      let badgeFill = "#184a37";
+      let labelFill = "#ffffff";
       if (plot.verdict === "deforestation_risk") {
-        calloutText = `${plot.ref} ${excluded ? "Excluded" : "Risk"}`;
-        badgeFill = excluded ? "#4b5563" : "#b42318";
+        calloutText = `${plot.ref} ${t(this.lang, excluded ? "callout_excluded" : "callout_risk")}`;
+        labelFill = excluded ? "#e5e7eb" : "#fecaca";
       } else if (plot.verdict === "loss_not_forest_2020") {
-        calloutText = `${plot.ref} Agroforestry`;
-        badgeFill = "#b54708";
+        calloutText = `${plot.ref} ${t(this.lang, "callout_agro")}`;
+        labelFill = "#fde68a";
       } else if (plot.geometry_type === "polygon") {
         calloutText = `${plot.ref} (${plot.area_ha} ha)`;
-        badgeFill = "#0e7490";
+        labelFill = "#bae6fd";
+      } else if (selected) {
+        calloutText = plot.ref;
+        labelFill = "#ffffff";
       }
 
       if (calloutText) {
-        const wBox = calloutText.length * 8.6 + 20;
-        const bx = Math.min(Math.max(12, cx - wBox / 2), SVG_W - wBox - 12);
-        const placeAbove = cy > 140;
-        const by = placeAbove ? cy - 49 : cy + 25;
-        const callout = svgEl("g", { class: "plot-callout", filter: "url(#callout-shadow)" });
-        callout.append(
-          svgEl("rect", {
-            x: bx,
-            y: by,
-            width: wBox,
-            height: 26,
-            rx: 6,
-            fill: badgeFill,
-            stroke: "#ffffff",
-            "stroke-width": 1.6,
-          }),
-        );
+        const lx = Math.min(Math.max(125, cx), SVG_W - 125);
+        const ly = cy > 110 ? cy - 34 : cy + 52;
         const txt = svgEl("text", {
-          x: bx + wBox / 2,
-          y: by + 17.5,
+          x: lx,
+          y: ly,
+          class: "plot-label",
           "text-anchor": "middle",
-          fill: "#ffffff",
-          "font-size": 14,
-          "font-weight": 700,
+          fill: labelFill,
+          stroke: "rgba(12, 18, 14, 0.94)",
+          "stroke-width": 7,
+          "stroke-linejoin": "round",
+          "paint-order": "stroke",
+          "font-size": 28,
+          "font-weight": 800,
           "font-family": "system-ui, sans-serif",
         });
         txt.textContent = calloutText;
-        callout.append(txt);
-        g.append(callout);
+        g.append(txt);
       }
 
       const selectPlot = () => {
@@ -842,6 +923,12 @@ class WorkbenchPage {
         this.focusedRefs = new Set([plot.ref]);
         this.render();
       };
+      const showTip = () => this.showMapTooltip(plot, cx, cy, excluded);
+      const hideTip = () => this.hideMapTooltip();
+      g.addEventListener("pointerenter", showTip);
+      g.addEventListener("pointerleave", hideTip);
+      g.addEventListener("focus", showTip);
+      g.addEventListener("blur", hideTip);
       g.addEventListener("click", (ev) => {
         ev.stopPropagation();
         selectPlot();
@@ -858,17 +945,46 @@ class WorkbenchPage {
     svg.replaceChildren(...nodes);
   }
 
+  showMapTooltip(plot, svgX, svgY, excluded) {
+    const tip = document.querySelector("#map-tooltip");
+    const stage = document.querySelector("#map-dropzone");
+    if (!tip || !stage) return;
+    const L = this.lang;
+    const fmt = new Intl.NumberFormat(localeFor(L));
+    const rawKey = plot.pending_screen || plot.verdict === "pending_screen" ? "pending_screen" : (plot.verdict || "no_coverage");
+    const statusText = excluded
+      ? t(L, "callout_excluded")
+      : t(L, `verdict_${rawKey}`);
+    tip.textContent = `${plot.ref} | ${fmt.format(plot.kg)} kg | ${fmt.format(plot.area_ha)} ha | ${statusText}`;
+    const px = (svgX / SVG_W) * stage.clientWidth;
+    const py = (svgY / SVG_H) * stage.clientHeight;
+    const left = Math.max(8, Math.min(stage.clientWidth - 220, px + 14));
+    const top = Math.max(8, Math.min(stage.clientHeight - 40, py - 24));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    tip.hidden = false;
+  }
+
+  hideMapTooltip() {
+    const tip = document.querySelector("#map-tooltip");
+    if (tip) tip.hidden = true;
+  }
+
   renderInspector() {
     if (typeof document === "undefined" || !this.lot) return;
+    const L = this.lang;
+    const fmt = new Intl.NumberFormat(localeFor(L));
     const plot = (this.lot.plots || []).find((p) => p.ref === this.selectedRef) || this.lot.plots[0];
     if (!plot) return;
     const excluded = this.excludedRefs.has(plot.ref);
 
     document.querySelector("#insp-ref").textContent = plot.ref;
-    document.querySelector("#insp-meta").textContent = `${plot.area_ha} ha | ${plot.geometry_type === "polygon" ? "Polygon (>4 ha)" : "Point (<=4 ha)"} | ${plot.kg} kg`;
+    const geomLabel = plot.geometry_type === "polygon" ? t(L, "geom_polygon") : t(L, "geom_point");
+    document.querySelector("#insp-meta").textContent = `${fmt.format(plot.area_ha)} ha | ${geomLabel} | ${fmt.format(plot.kg)} kg`;
 
     const pill = document.querySelector("#insp-verdict");
     const isPending = Boolean(plot.pending_screen || plot.verdict === "pending_screen");
+    const rawKey = isPending ? "pending_screen" : (plot.verdict || "no_coverage");
     if (pill) {
       const cls = isPending
         ? "oob"
@@ -876,23 +992,25 @@ class WorkbenchPage {
           ? "risk"
           : (plot.verdict === "loss_not_forest_2020" ? "amber" : (plot.verdict === "clear" ? "clear" : "oob")));
       pill.className = `verdict-pill ${cls}`;
-      pill.textContent = isPending ? "pending_screen" : (excluded ? `${plot.verdict} (excluded)` : plot.verdict);
+      const humanVerdict = t(L, `verdict_${rawKey}`);
+      pill.textContent = excluded ? t(L, "verdict_excluded_fmt", { label: humanVerdict }) : humanVerdict;
     }
 
     const reasonEl = document.querySelector("#insp-reason");
     if (reasonEl) {
       if (isPending) {
-        reasonEl.textContent = "Imported from local GeoJSON. Click 'Re-verify with evidence peer' to run satellite pixel screening in your browser.";
+        reasonEl.textContent = t(L, "reason_pending");
       } else if (plot.verdict === "deforestation_risk") {
         reasonEl.textContent = excluded
-          ? `${plot.ref} showed post-2020 forest overlap and is excluded from the active container so simplified due diligence stays eligible.`
-          : `${plot.ref} intersects JRC 2020 forest cover with post-2020 Hansen tree-cover loss. Under Reg. (EU) 2023/1115 Art. 13, simplified due diligence ceases to apply until excluded or fully cleared under Art. 10-11.`;
+          ? t(L, "reason_risk_excluded", { ref: plot.ref })
+          : t(L, "reason_risk_active", { ref: plot.ref });
       } else if (plot.verdict === "loss_not_forest_2020") {
-        reasonEl.textContent = `Hansen recorded tree-cover loss (${(plot.loss_years || []).join(", ") || "post-2020"}), but JRC GFC2020 shows 0 baseline forest pixels. Retained as non-forest coffee agroforestry pruning or replanting.`;
+        const years = (plot.loss_years || []).join(", ") || "post-2020";
+        reasonEl.textContent = t(L, "reason_amber", { years });
       } else if (plot.verdict === "no_coverage") {
-        reasonEl.textContent = `Geometry lies outside the published Dak Lak AOI bounding box [${AOI_BBOX.join(", ")}] and requires a matching regional evidence peer before export.`;
+        reasonEl.textContent = t(L, "reason_oob", { bbox: AOI_BBOX.join(", ") });
       } else {
-        reasonEl.textContent = plot.note || "No post-2020 deforestation signal in baseline rasters.";
+        reasonEl.textContent = L === "en" && plot.note ? plot.note : t(L, "reason_clear");
       }
     }
 
@@ -905,38 +1023,124 @@ class WorkbenchPage {
 
     const px = plot.pixels || { total: 0, forest2020: 0, lossAfterCutoff: 0, both: 0 };
     document.querySelector("#insp-pixels").textContent = plot.pending_screen
-      ? "Pending peer verification"
-      : `${px.total} total | forest2020=${px.forest2020} | loss>2020=${px.lossAfterCutoff} | overlap=${px.both}`;
+      ? t(L, "pixels_pending")
+      : t(L, "pixels_val", { total: fmt.format(px.total), forest: fmt.format(px.forest2020), loss: fmt.format(px.lossAfterCutoff), both: fmt.format(px.both) });
     document.querySelector("#insp-years").textContent = Array.isArray(plot.loss_years) && plot.loss_years.length
       ? plot.loss_years.join(", ")
-      : "None after 2020";
+      : t(L, "years_none");
     document.querySelector("#insp-sha").textContent = this.lot.cached_evidence?.sha256 || "pending";
 
-    const toggleBtn = document.querySelector("#btn-toggle-plot");
-    if (toggleBtn) {
-      toggleBtn.textContent = excluded ? `Restore ${plot.ref} to lot` : `Exclude ${plot.ref} from lot`;
+    const toggleLabel = document.querySelector("#btn-toggle-plot .btn-label");
+    if (toggleLabel) {
+      toggleLabel.textContent = excluded
+        ? t(L, "btn_restore_plot", { ref: plot.ref })
+        : t(L, "btn_exclude_plot", { ref: plot.ref });
     }
 
     const farmer = this.findFarmerForPlot(plot.ref);
-    document.querySelector("#insp-farmer").textContent = farmer ? farmer.full_name : "Unassigned synthetic grower";
+    document.querySelector("#insp-farmer").textContent = farmer ? farmer.full_name : t(L, "unassigned_grower");
     document.querySelector("#insp-phone").textContent = farmer ? farmer.phone : "-";
     const vnd = farmer?.farmgate_vnd_per_kg || this.lot.private_local_only?.farmgate_prices_vnd_per_kg?.grade_1;
     document.querySelector("#insp-price").textContent = Number.isFinite(vnd)
-      ? `${Number(vnd).toLocaleString("en-US")} VND/kg`
+      ? `${fmt.format(Number(vnd))} VND/kg`
       : "-";
+  }
+
+  applyLanguageChrome() {
+    const L = this.lang;
+    document.documentElement.lang = L;
+    document.title = t(L, "page_title");
+    document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+      const on = btn.dataset.lang === L;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const setNav = (selector, base) => {
+      const el = document.querySelector(selector);
+      if (el) el.href = withLangUrl(base, L);
+    };
+    setNav("#nav-workbench", "https://plotline-eudr.pages.dev/");
+    setNav("#nav-evidence", "https://plotline-eudr-evidence.pages.dev/");
+    setNav("#nav-buyer", "https://plotline-eudr-buyer.pages.dev/");
+    setNav("#buyer-link", "https://plotline-eudr-buyer.pages.dev/");
+
+    const setText = (selector, key, vars) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = t(L, key, vars);
+    };
+    setText("#nav-workbench", "nav_workbench");
+    setText("#nav-evidence", "nav_evidence");
+    setText("#nav-buyer", "nav_buyer");
+    setText("#app-title-text", "app_title");
+    setText("#dataset-summary", "dataset_summary");
+    setText("#btn-sample-geojson .btn-label", "btn_load_mixed");
+    setText('label[for="geojson-upload"] .btn-label', "btn_upload_geojson");
+    setText("#btn-reset-lot .btn-label", "btn_reset_lot");
+    setText("#btn-reverify .btn-label", "btn_reverify");
+    setText("#btn-rebalance .btn-label", "btn_rebalance");
+    setText("#btn-undo .btn-label", "btn_undo");
+    setText("#btn-export-geojson .btn-label", "btn_export_geojson");
+    setText("#btn-send-dossier .btn-label", "btn_send_dossier");
+    setText("#btn-copy-sha .btn-label", "btn_copy_sha");
+    setText("#map-heading", "map_heading");
+    setText("#lbl-layer-s2", "layer_s2");
+    setText("#lbl-layer-overlay", "layer_overlay");
+    setText("#btn-focus-flagged .btn-label", "btn_focus_flagged");
+    setText("#btn-zoom-reset .btn-label", "btn_reset_zoom");
+    setText("#drop-overlay", "drop_prompt");
+    setText("#oob-heading", "oob_heading");
+    setText("#leg-clear", "legend_clear");
+    setText("#leg-poly", "legend_poly");
+    setText("#leg-amber", "legend_amber");
+    setText("#leg-risk", "legend_risk");
+    setText("#leg-excluded", "legend_excluded");
+    setText("#map-attribution", "map_attribution");
+    setText("#inspector-heading", "inspector_heading");
+    setText("#lbl-coords", "lbl_coords");
+    setText("#lbl-pixels", "lbl_pixels");
+    setText("#lbl-years", "lbl_years");
+    setText("#lbl-sha", "lbl_sha");
+    setText("#priv-heading", "priv_heading");
+    setText("#priv-tag", "priv_tag");
+    setText("#lbl-farmer", "lbl_farmer");
+    setText("#lbl-phone", "lbl_phone");
+    setText("#lbl-price", "lbl_price");
+    setText('.filter-btn[data-filter="all"]', "filter_all");
+    setText('.filter-btn[data-filter="flagged"]', "filter_flagged");
+    setText('.filter-btn[data-filter="polygon"]', "filter_polygon");
+    setText('.filter-btn[data-filter="excluded"]', "filter_excluded");
+    setText('.filter-btn[data-filter="no_coverage"]', "filter_no_coverage");
+    setText("#ledger-heading", "ledger_heading");
+    setText("#buyer-link", "buyer_link");
+    setText("#ledger-note", "ledger_note");
+    setText("#assistant-heading", "assistant_heading");
+    setText("#assistant-tag", "assistant_tag");
+    setText("#assistant-desc", "assistant_desc");
+    if (this.assistantStateKey) setText("#assistant-status", this.assistantStateKey);
   }
 
   render() {
     if (typeof document === "undefined" || !this.lot) return;
+    const L = this.lang;
+    const fmt = new Intl.NumberFormat(localeFor(L));
+    this.applyLanguageChrome();
     const summary = this.getLot();
+    const isBlocked = summary.risk_refs.length > 0 || summary.pending_refs.length > 0;
     const metaEl = document.querySelector("#lot-meta");
     if (metaEl) {
-      metaEl.textContent = `${this.lot.lot_id} | ${this.lot.cooperative} | ${this.lot.commune}`;
+      metaEl.textContent = t(L, "lot_meta_fmt", {
+        lot: this.lot.lot_id,
+        coop: this.lot.cooperative,
+        commune: this.lot.custom_mode ? t(L, "commune_custom") : t(L, "commune_default"),
+      });
     }
 
     const noticeEl = document.querySelector("#dataset-notice");
-    if (noticeEl && this.lot.synthetic_notice) {
-      noticeEl.textContent = this.lot.synthetic_notice;
+    if (noticeEl) {
+      noticeEl.textContent = this.lot.custom_mode
+        ? t(L, "custom_notice", { source: this.lot.cooperative })
+        : t(L, "default_notice");
     }
 
     const resetBtn = document.querySelector("#btn-reset-lot");
@@ -948,7 +1152,9 @@ class WorkbenchPage {
     const stateEl = document.querySelector("#banner-state");
     const detailEl = document.querySelector("#banner-detail");
     const tonnageLabel = document.querySelector("#tonnage-label");
+    const tonnageTrack = document.querySelector("#tonnage-track");
     const tonnageFill = document.querySelector("#tonnage-fill");
+    const blockedHint = document.querySelector("#blocked-hint");
 
     if (banner && stateEl && detailEl) {
       const hasPending = summary.pending_refs.length > 0 && summary.risk_refs.length === 0;
@@ -956,23 +1162,61 @@ class WorkbenchPage {
       banner.className = summary.risk_refs.length > 0
         ? "banner banner-blocked"
         : (hasPending || hasOob ? "banner banner-review" : "banner banner-ready");
-      stateEl.textContent = summary.status;
+      stateEl.textContent = t(L, `state_${summary.status}`);
       if (summary.risk_refs.length > 0) {
-        detailEl.textContent = `${summary.active_plot_count} active plots blocked by ${summary.risk_refs.length} forest-overlap plot(s): ${summary.risk_refs.join(", ")}.`;
+        detailEl.textContent = t(L, "detail_blocked", {
+          count: fmt.format(summary.active_plot_count),
+          risk: fmt.format(summary.risk_refs.length),
+          refs: summary.risk_refs.join(", "),
+        });
       } else if (hasPending) {
-        detailEl.textContent = `${summary.pending_refs.length} imported plot(s) awaiting peer verification. Click 'Re-verify with evidence peer' to screen in browser.`;
+        detailEl.textContent = t(L, "detail_pending", { count: fmt.format(summary.pending_refs.length) });
       } else if (summary.no_coverage_refs.length > 0) {
-        detailEl.textContent = `${summary.active_plot_count} active plots (0 risk; ${summary.no_coverage_refs.length} outside Dak Lak AOI: ${summary.no_coverage_refs.join(", ")}).`;
+        detailEl.textContent = t(L, "detail_oob", {
+          count: fmt.format(summary.active_plot_count),
+          oob: fmt.format(summary.no_coverage_refs.length),
+          refs: summary.no_coverage_refs.join(", "),
+        });
       } else {
-        detailEl.textContent = `${summary.active_plot_count} active plots ready (0 deforestation risk; ${summary.non_forest_loss_refs.length} non-forest agroforestry plots retained).`;
+        detailEl.textContent = t(L, "detail_ready", {
+          count: fmt.format(summary.active_plot_count),
+          amber: fmt.format(summary.non_forest_loss_refs.length),
+        });
       }
     }
 
-    if (tonnageLabel && tonnageFill) {
+    if (tonnageLabel && tonnageFill && tonnageTrack) {
       const target = Math.max(1, Number(summary.target_min_kg || 18000));
-      const pct = Math.min(100, Math.round((summary.total_net_kg / target) * 100));
-      tonnageLabel.textContent = `${summary.total_net_kg.toLocaleString("en-US")} / ${target.toLocaleString("en-US")} kg buyer target (${pct}%)`;
-      tonnageFill.style.width = `${pct}%`;
+      const postRebalanceKg = this.activePlots()
+        .filter((p) => p.verdict !== "deforestation_risk" && !p.pending_screen && p.verdict !== "pending_screen")
+        .reduce((s, p) => s + Number(p.kg || 0), 0);
+      const displayKg = isBlocked ? postRebalanceKg : summary.total_net_kg;
+      const realPct = Math.round((displayKg / target) * 100);
+      const barPct = Math.min(100, realPct);
+      tonnageTrack.classList.toggle("is-blocked", isBlocked);
+      tonnageLabel.textContent = isBlocked
+        ? t(L, "tonnage_blocked", {
+            kg: fmt.format(postRebalanceKg),
+            target: fmt.format(target),
+            pct: fmt.format(realPct),
+          })
+        : t(L, "tonnage_ready", {
+            kg: fmt.format(summary.total_net_kg),
+            target: fmt.format(target),
+            pct: fmt.format(realPct),
+          });
+      tonnageFill.style.width = `${barPct}%`;
+    }
+
+    if (blockedHint) {
+      blockedHint.hidden = !this.blockedSendNotice;
+      blockedHint.textContent = this.blockedSendNotice || "";
+    }
+
+    const sendBtn = document.querySelector("#btn-send-dossier");
+    if (sendBtn) {
+      sendBtn.className = isBlocked ? "secondary is-blocked-cta" : "accent";
+      sendBtn.setAttribute("aria-disabled", isBlocked ? "true" : "false");
     }
 
     const rebalanceBtn = document.querySelector("#btn-rebalance");
@@ -983,25 +1227,57 @@ class WorkbenchPage {
 
     const stampEl = document.querySelector("#evidence-stamp");
     if (stampEl) {
+      const fullSha = this.lastLiveVerification?.sha256 || summary.evidence_sha256 || "pending";
+      const shortSha = fullSha.length > 18 ? `${fullSha.slice(0, 10)}...${fullSha.slice(-6)}` : fullSha;
+      stampEl.title = fullSha;
       if (this.lastLiveVerification) {
         stampEl.dataset.evidenceVerified = "live";
-        stampEl.textContent = `Live peer verified (${this.lastLiveVerification.checkedCount} plots) | SHA-256: ${this.lastLiveVerification.sha256}`;
+        stampEl.textContent = t(L, "stamp_live", {
+          count: fmt.format(this.lastLiveVerification.checkedCount),
+          sha: shortSha,
+        });
       } else {
         stampEl.dataset.evidenceVerified = "cached";
-        stampEl.textContent = `Cached Dak Lak AOI (${this.lot.cached_evidence?.aoi_id || "vn-dak-lak-east-01"}) | SHA-256: ${summary.evidence_sha256}`;
+        stampEl.textContent = t(L, "stamp_cached", {
+          aoi: this.lot.cached_evidence?.aoi_id || "vn-dak-lak-east-01",
+          sha: shortSha,
+        });
       }
+    }
+
+    const oobStrip = document.querySelector("#oob-strip");
+    const oobChips = document.querySelector("#oob-chips");
+    if (oobStrip && oobChips) {
+      const oobList = this.lot.plots.filter((p) => p.verdict === "no_coverage");
+      oobStrip.hidden = oobList.length === 0;
+      oobChips.replaceChildren(...oobList.map((plot) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "mini secondary mono";
+        chip.textContent = `${plot.ref} (${plot.lat.toFixed(4)}, ${plot.lon.toFixed(4)})`;
+        chip.addEventListener("click", () => {
+          this.selectedRef = plot.ref;
+          this.focusedRefs = new Set([plot.ref]);
+          this.render();
+        });
+        return chip;
+      }));
     }
 
     const plotsHeading = document.querySelector("#plots-heading");
     if (plotsHeading) {
-      plotsHeading.textContent = `Lot Plot Roster (${this.lot.plots.length})`;
+      plotsHeading.textContent = t(L, "roster_heading", { count: fmt.format(this.lot.plots.length) });
     }
 
     document.querySelectorAll("#roster-filters .filter-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.filter === this.activeFilter);
     });
 
+    const isNarrowMobile = typeof window !== "undefined" && window.innerWidth <= 640;
     const grid = document.querySelector("#plot-grid");
+    const moreBtn = document.querySelector("#btn-roster-more");
+    let visibleIdx = 0;
+    let totalMatching = 0;
     if (grid) {
       grid.replaceChildren(...this.lot.plots.map((plot) => {
         const btn = document.createElement("button");
@@ -1021,14 +1297,20 @@ class WorkbenchPage {
         else if (this.activeFilter === "excluded") hidden = !excluded;
         else if (this.activeFilter === "no_coverage") hidden = plot.verdict !== "no_coverage";
 
-        btn.className = `plot-tile ${kindClass}${excluded ? " excluded" : ""}${focused ? " focused" : ""}${hidden ? " hidden-by-filter" : ""}`;
-        btn.setAttribute("aria-label", `${plot.ref}, ${plot.kg} kg, ${plot.verdict}${excluded ? ", excluded" : ""}`);
+        if (!hidden) totalMatching += 1;
+        const capped = !hidden && isNarrowMobile && !this.showAllRoster && visibleIdx >= 6;
+        if (!hidden) visibleIdx += 1;
+
+        btn.className = `plot-tile ${kindClass}${excluded ? " excluded" : ""}${focused ? " focused" : ""}${hidden || capped ? " hidden-by-filter" : ""}`;
+        const rawVerdictKey = isPendingTile ? "pending_screen" : (plot.verdict || "no_coverage");
+        const verdictText = t(L, `verdict_${rawVerdictKey}`);
+        btn.setAttribute("aria-label", `${plot.ref}, ${plot.kg} kg, ${verdictText}${excluded ? ", excluded" : ""}`);
         const refEl = document.createElement("strong");
         refEl.textContent = plot.geometry_type === "polygon" ? `${plot.ref} [Poly]` : plot.ref;
         const kgEl = document.createElement("span");
-        kgEl.textContent = `${plot.kg} kg (${plot.area_ha} ha)`;
+        kgEl.textContent = `${fmt.format(plot.kg)} kg (${fmt.format(plot.area_ha)} ha)`;
         const statusText = document.createElement("span");
-        statusText.textContent = excluded ? "excluded" : (plot.pending_screen ? "pending_screen" : plot.verdict);
+        statusText.textContent = excluded ? t(L, "legend_excluded") : verdictText;
         btn.append(refEl, kgEl, statusText);
         btn.addEventListener("click", () => {
           this.selectedRef = plot.ref;
@@ -1038,13 +1320,23 @@ class WorkbenchPage {
         return btn;
       }));
     }
+    if (moreBtn) {
+      const showToggle = isNarrowMobile && totalMatching > 6;
+      moreBtn.hidden = !showToggle;
+      const lbl = moreBtn.querySelector(".btn-label");
+      if (lbl) {
+        lbl.textContent = this.showAllRoster
+          ? t(L, "roster_less")
+          : t(L, "roster_more", { count: fmt.format(totalMatching) });
+      }
+    }
 
     const ledgerEl = document.querySelector("#ledger-list");
     if (ledgerEl) {
       if (!this.ledger.length) {
         const empty = document.createElement("p");
         empty.className = "muted-note";
-        empty.textContent = "No disclosures recorded yet. Sending opens the Article 9 field preview first; cancelling or pressing Escape records nothing.";
+        empty.textContent = t(L, "ledger_empty");
         ledgerEl.replaceChildren(empty);
       } else {
         ledgerEl.replaceChildren(...this.ledger.map((item) => {
@@ -1062,6 +1354,11 @@ class WorkbenchPage {
 
   bindUiEvents() {
     if (typeof document === "undefined") return;
+    document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.lang) this.setLang(btn.dataset.lang);
+      });
+    });
     document.querySelector("#btn-reverify")?.addEventListener("click", () => {
       this.reverifyWithEvidencePeer().catch((err) => console.error("Re-verify failed", err));
     });
@@ -1191,8 +1488,28 @@ class WorkbenchPage {
     document.querySelectorAll("#roster-filters .filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         this.activeFilter = btn.dataset.filter || "all";
+        this.showAllRoster = false;
         this.render();
       });
+    });
+    document.querySelector("#btn-roster-more")?.addEventListener("click", () => {
+      this.showAllRoster = !this.showAllRoster;
+      this.render();
+    });
+    document.querySelector("#btn-copy-sha")?.addEventListener("click", async () => {
+      const fullSha = this.lastLiveVerification?.sha256 || this.lot?.cached_evidence?.sha256 || "";
+      if (!fullSha || !navigator.clipboard?.writeText) return;
+      try {
+        await navigator.clipboard.writeText(fullSha);
+        const lbl = document.querySelector("#btn-copy-sha .btn-label");
+        if (lbl) lbl.textContent = t(this.lang, "btn_copied_sha");
+        setTimeout(() => {
+          const resetLbl = document.querySelector("#btn-copy-sha .btn-label");
+          if (resetLbl) resetLbl.textContent = t(this.lang, "btn_copy_sha");
+        }, 1600);
+      } catch {
+        // Ignore clipboard denial on non-focused tabs.
+      }
     });
   }
 }

@@ -39,7 +39,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors and partner agents inspect AOI satellite coverage and understand deterministic EUDR screening verdict codes.\n{grounding_rules}\nHow to work:\n- Call website_get_coverage for AOI bounds, sources, and SHA-256 digests.\n- Call website_explain_verdict when explaining verdict codes.\n- Delegate to methodology_advisor for detailed convergence-of-evidence comparisons between 2020 forest baseline and post-2020 tree-cover loss.\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors and partner agents inspect AOI satellite coverage and understand deterministic EUDR screening verdict codes.\n{grounding_rules}\nHow to work:\n- Call website_get_coverage for AOI bounds, sources, and SHA-256 digests.\n- Call website_explain_verdict when explaining verdict codes.\n- Reply in the visitor's language (English, Vietnamese, German, Spanish, or French) using clear agricultural trade terms.\n- Delegate to methodology_advisor for detailed convergence-of-evidence comparisons between 2020 forest baseline and post-2020 tree-cover loss.\n{cruse_rules}\n",
       "tools": [
         "methodology_advisor",
         "website_get_coverage",

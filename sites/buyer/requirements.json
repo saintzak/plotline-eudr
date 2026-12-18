@@ -24,9 +24,8 @@
   ],
   "withheld_private_fields": [
     "farmer_roster",
-    "farmer_names",
     "national_ids_and_phones",
     "farmgate_prices_vnd",
-    "cooperative_margin_notes"
+    "internal_notes"
   ]
 }

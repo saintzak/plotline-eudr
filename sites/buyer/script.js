@@ -1,3 +1,28 @@
+import { SUPPORTED_LANGS, localeFor, t } from "./i18n.js";
+
+function getInitialLang() {
+  try {
+    if (typeof location !== "undefined") {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q && SUPPORTED_LANGS.includes(q)) {
+        if (typeof sessionStorage !== "undefined") sessionStorage.setItem("plotline_lang_v1", q);
+        return q;
+      }
+    }
+    const saved = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("plotline_lang_v1") : null;
+    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  } catch {
+    // Ignore URL or storage read restrictions.
+  }
+  return "en";
+}
+
+function withLangUrl(base, lang) {
+  const url = new URL(base);
+  if (lang && lang !== "en") url.searchParams.set("lang", lang);
+  return url.href;
+}
+
 export const STORAGE_KEY = "plotline_buyer_dossiers_v1";
 
 export const DEFAULT_REQUIREMENTS = {
@@ -26,20 +51,45 @@ export const DEFAULT_REQUIREMENTS = {
   ],
   withheld_private_fields: [
     "farmer_roster",
-    "farmer_names",
     "national_ids_and_phones",
     "farmgate_prices_vnd",
-    "cooperative_margin_notes",
+    "internal_notes",
   ],
 };
 
 export class BuyerStore {
   constructor() {
     this.requirements = DEFAULT_REQUIREMENTS;
+    this.lang = getInitialLang();
+    this.assistantStateKey = null;
+  }
+
+  setAssistantState(key) {
+    this.assistantStateKey = key;
+    if (typeof document !== "undefined") {
+      const el = document.querySelector("#assistant-status");
+      if (el && key) el.textContent = t(this.lang, key);
+    }
+  }
+
+  setLang(code) {
+    if (!SUPPORTED_LANGS.includes(code)) return;
+    this.lang = code;
+    try {
+      sessionStorage.setItem("plotline_lang_v1", code);
+    } catch {
+      // Ignore storage write restrictions.
+    }
+    this.renderPage();
   }
 
   async init() {
     if (typeof document !== "undefined") {
+      document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.lang) this.setLang(btn.dataset.lang);
+        });
+      });
       document.querySelector("#clear-dossiers")?.addEventListener("click", () => this.clearDossiers());
       window.addEventListener("storage", (ev) => {
         if (ev.key === STORAGE_KEY) this.renderPage();
@@ -90,8 +140,59 @@ export class BuyerStore {
     this.renderPage();
   }
 
+  applyLanguageChrome() {
+    const L = this.lang;
+    document.documentElement.lang = L;
+    document.title = t(L, "page_title");
+    document.querySelectorAll("#lang-switcher .lang-btn").forEach((btn) => {
+      const on = btn.dataset.lang === L;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const setNav = (selector, base) => {
+      const el = document.querySelector(selector);
+      if (el) el.href = withLangUrl(base, L);
+    };
+    setNav("#nav-workbench", "https://plotline-eudr.pages.dev/");
+    setNav("#nav-evidence", "https://plotline-eudr-evidence.pages.dev/");
+    setNav("#nav-buyer", "https://plotline-eudr-buyer.pages.dev/");
+
+    const setText = (selector, key) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = t(L, key);
+    };
+    setText("#nav-workbench", "nav_workbench");
+    setText("#nav-evidence", "nav_evidence");
+    setText("#nav-buyer", "nav_buyer");
+    setText("#assistant-heading", "assistant_heading");
+    setText("#assistant-tag", "assistant_tag");
+    setText("#assistant-desc", "assistant_desc");
+    setText("#assistant-note", "assistant_note");
+    if (this.assistantStateKey) setText("#assistant-status", this.assistantStateKey);
+    setText("#hero-title", "hero_title");
+    setText("#hero-meta", "hero_meta");
+    setText("#hero-pill", "hero_pill");
+    setText("#hero-sub", "hero_sub");
+    setText("#contract-heading", "contract_heading");
+    setText("#contract-sub", "contract_sub");
+    setText("#allowed-head", "allowed_head");
+    setText("#blocked-head", "blocked_head");
+    setText("#req-heading", "req_heading");
+    setText("#lbl-reg", "lbl_reg");
+    setText("#lbl-date", "lbl_date");
+    setText("#lbl-cutoff", "lbl_cutoff");
+    setText("#lbl-origin", "lbl_origin");
+    setText("#lbl-geo", "lbl_geo");
+    setText("#req-geo", "geo_val");
+    setText("#ledger-heading", "ledger_heading");
+    setText("#clear-dossiers", "btn_clear");
+    setText("#ledger-note", "ledger_note");
+  }
+
   renderPage() {
     if (typeof document === "undefined") return;
+    const L = this.lang;
+    this.applyLanguageChrome();
     const req = this.requirements;
     const regEl = document.querySelector("#req-reg");
     const originEl = document.querySelector("#req-origin");
@@ -110,21 +211,53 @@ export class BuyerStore {
     if (withList) {
       withList.replaceChildren(...req.withheld_private_fields.map((field) => {
         const li = document.createElement("li");
-        li.textContent = field;
+        const label = t(L, `field_${field}`);
+        if (label !== `field_${field}`) {
+          const code = document.createElement("code");
+          code.className = "mono key-cap";
+          code.textContent = field;
+          li.append(document.createTextNode(`${label} `), code);
+        } else {
+          li.textContent = field;
+        }
         return li;
       }));
     }
 
+    const ledgerPanel = document.querySelector("#buyer-ledger-panel");
     const listEl = document.querySelector("#dossier-list");
     if (!listEl) return;
     const items = this.listDossiers();
+    if (ledgerPanel) {
+      ledgerPanel.classList.toggle("has-dossiers", items.length > 0);
+    }
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "muted-note";
-      empty.textContent = "No dossiers recorded yet in this browser. Confirm a lot transfer from the Plotline workbench to verify minimal Article 9 intake here.";
+      empty.textContent = t(L, "ledger_empty");
       listEl.replaceChildren(empty);
       return;
     }
+
+    const shieldIcon = () => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "ui-icon");
+      svg.setAttribute("width", "12");
+      svg.setAttribute("height", "12");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.75");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p1.setAttribute("d", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10");
+      const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p2.setAttribute("d", "m9 12 2 2 4-4");
+      svg.append(p1, p2);
+      return svg;
+    };
 
     listEl.replaceChildren(...items.map((item) => {
       const card = document.createElement("article");
@@ -140,8 +273,9 @@ export class BuyerStore {
       stamp.textContent = item.received_at;
       head.append(h3, stamp);
 
+      const fmt = new Intl.NumberFormat(localeFor(L));
       const meta = document.createElement("p");
-      meta.textContent = `From: ${item.caller_origin} | Weight: ${item.total_net_kg} kg | Plots: ${item.plot_count}`;
+      meta.textContent = `From: ${item.caller_origin} | Weight: ${fmt.format(item.total_net_kg)} kg | Plots: ${fmt.format(item.plot_count)}`;
       const sha = document.createElement("p");
       sha.className = "mono";
       sha.textContent = `Evidence SHA-256: ${item.evidence_sha256}`;
@@ -152,10 +286,10 @@ export class BuyerStore {
 
       const proofs = document.createElement("div");
       proofs.className = "proof-row";
-      for (const label of ["0 farmer PII keys", "0 VND pricing keys", "0 deforestation_risk plots"]) {
+      for (const label of [t(L, "chip_pii"), t(L, "chip_price"), t(L, "chip_risk")]) {
         const chip = document.createElement("span");
         chip.className = "proof-chip";
-        chip.textContent = label;
+        chip.append(shieldIcon(), label);
         proofs.append(chip);
       }
 
