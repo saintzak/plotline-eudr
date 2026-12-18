@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Plotline - EUDR Coffee Lot Workbench</title>
+    <link rel="stylesheet" href="./fonts.css">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
@@ -12,59 +13,65 @@
     <div class="shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <div class="assistant-head">
-          <h2 id="assistant-heading" class="sr-only">Lot Steward Copilot</h2>
+          <h2 id="assistant-heading">Lot Steward Copilot</h2>
           <span id="assistant-tag" class="scope-tag">Plot Refs Only</span>
         </div>
-        <p id="assistant-desc" class="assistant-desc">Optional AI copilot using plot references and net weights only (names, coordinates, and VND prices stay in browser). Model calls use your key below and always ask consent first. Runtime panel controls below use English.</p>
-        <p id="assistant-status" role="status">Connecting assistant...</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+        <div class="assistant-body">
+          <p id="assistant-desc" class="assistant-desc">Optional AI copilot using plot references and net weights only (names, coordinates, and VND prices stay in browser). Model calls use your key below and always ask consent first. Runtime panel controls below use English.</p>
+          <p id="assistant-status" role="status">Connecting assistant...</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
           </div>
-          <div data-ns-slot="settings"></div>
         </div>
       </section>
 
+      <header class="app-masthead">
+        <div class="masthead-brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="3" fill="none" stroke="#52d198" stroke-width="2"/>
+            <polygon points="8,20 14,7.5 20,20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="14" cy="15.5" r="2.2" fill="#f59e0b"/>
+          </svg>
+          <span class="masthead-wordmark">PLOTLINE</span>
+          <span class="masthead-sep" aria-hidden="true"></span>
+          <span id="masthead-lot-code" class="masthead-lot mono">VN-DL-0412</span>
+        </div>
+
+        <nav class="peer-nav" aria-label="Plotline agentic web origins">
+          <a id="nav-workbench" class="peer-pill active" href="https://plotline-eudr.pages.dev/" aria-current="page">Workbench</a>
+          <a id="nav-evidence" class="peer-pill" href="https://plotline-eudr-evidence.pages.dev/">Evidence Peer</a>
+          <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
+        </nav>
+
+        <div class="masthead-controls">
+          <div class="scenario-bar" role="group" aria-label="Lot and GeoJSON dataset controls">
+            <button id="btn-sample-geojson" type="button" class="mini masthead-btn"><span class="btn-label">Load sample lot</span></button>
+            <label class="file-btn mini masthead-btn" for="geojson-upload"><span class="btn-label">Upload GeoJSON</span></label>
+            <input id="geojson-upload" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden>
+            <button id="btn-reset-lot" type="button" class="mini masthead-btn" hidden><span class="btn-label">Reset VN-DL-0412</span></button>
+          </div>
+
+          <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+            <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          </div>
+        </div>
+      </header>
+
       <main class="workspace">
-        <header class="topbar">
-          <div class="utility-strip">
-            <nav class="peer-nav" aria-label="Plotline agentic web origins">
-              <a id="nav-workbench" class="peer-pill active" href="https://plotline-eudr.pages.dev/" aria-current="page">Workbench</a>
-              <a id="nav-evidence" class="peer-pill" href="https://plotline-eudr-evidence.pages.dev/">Evidence Peer</a>
-              <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
-            </nav>
-            <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
-              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
-              <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
-              <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
-              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
-            </div>
+        <header class="workspace-header">
+          <div class="workspace-title-row">
+            <h1 id="app-title"><span id="app-title-text">Plotline Cooperative Workbench</span></h1>
+            <p id="lot-meta" class="subtitle mono">Loading Dak Lak coffee lot...</p>
           </div>
-
-          <div class="topbar-main">
-            <div class="brand-lockup">
-              <h1 id="app-title">
-                <svg class="brand-mark" width="22" height="22" viewBox="0 0 28 28" aria-hidden="true">
-                  <rect x="2" y="2" width="24" height="24" rx="5" fill="#184a37"/>
-                  <polygon points="8,19 14,7 20,19" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-                  <circle cx="14" cy="15" r="2.2" fill="#f59e0b"/>
-                </svg>
-                <span id="app-title-text">Plotline Cooperative Workbench</span>
-              </h1>
-              <p id="lot-meta" class="subtitle">Loading Dak Lak coffee lot...</p>
-            </div>
-
-            <div class="scenario-bar" role="group" aria-label="Lot and GeoJSON dataset controls">
-              <button id="btn-sample-geojson" type="button" class="mini secondary"><span class="btn-label">Load sample lot</span></button>
-              <label class="file-btn mini secondary" for="geojson-upload"><span class="btn-label">Upload GeoJSON</span></label>
-              <input id="geojson-upload" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden>
-              <button id="btn-reset-lot" type="button" class="mini secondary" hidden><span class="btn-label">Reset VN-DL-0412</span></button>
-            </div>
-          </div>
-
           <details id="notice-details" class="notice-details" open>
             <summary id="dataset-summary">Sample data notice (synthetic farms, real satellite pixels)</summary>
             <p id="dataset-notice" class="disclaimer">Sample Dak Lak cooperative lot (synthetic farm records on real public satellite pixels). Deterministic risk screening only, not a legal determination under Reg. (EU) 2023/1115.</p>
@@ -111,7 +118,7 @@
 
         <section class="workbench-grid" aria-label="Spatial screening canvas and plot inspector">
           <section id="map-card" class="card map-card" aria-labelledby="map-heading">
-            <div class="card-head">
+            <div class="card-head map-header-strip">
               <h2 id="map-heading">Dak Lak AOI Map (10 x 10 km Corridor)</h2>
               <div class="stamp-wrap">
                 <span id="evidence-stamp" class="stamp mono">Cached Dak Lak AOI</span>
@@ -127,7 +134,7 @@
               <div class="zoom-controls">
                 <button id="btn-focus-flagged" type="button" class="mini secondary"><span class="btn-label">Focus Flagged</span></button>
                 <button id="btn-zoom-out" type="button" class="mini secondary" aria-label="Zoom out">-</button>
-                <span id="zoom-readout" class="tabular">100%</span>
+                <span id="zoom-readout" class="tabular mono">100%</span>
                 <button id="btn-zoom-in" type="button" class="mini secondary" aria-label="Zoom in">+</button>
                 <button id="btn-zoom-reset" type="button" class="mini secondary"><span class="btn-label">Reset</span></button>
               </div>
@@ -139,6 +146,8 @@
                 <img id="map-raster-overlay" src="./assets/dak-lak-forest-overlay.webp" alt="JRC GFC2020 forest and Hansen GFC post-2020 loss overlay" draggable="false">
                 <svg id="map-svg" viewBox="0 0 1083 1080" role="img" aria-label="Cooperative coffee plot geometries overlaid on satellite pixels"></svg>
               </div>
+              <span class="map-coord map-coord-nw mono" aria-hidden="true">12.6900°N 108.2800°E</span>
+              <span class="map-coord map-coord-ne mono" aria-hidden="true">12.6900°N 108.3703°E</span>
               <div class="map-legend" aria-label="Map symbol legend">
                 <span><i class="swatch clear"></i> <em id="leg-clear">Clear point (≤4 ha)</em></span>
                 <span><i class="swatch poly"></i> <em id="leg-poly">Polygon (&gt;4 ha)</em></span>
@@ -175,10 +184,12 @@
               </div>
               <p id="insp-reason" class="insp-reason">Loading plot details...</p>
 
+              <span id="lbl-pixels" class="sr-only">Sampled Pixels</span>
+              <div id="insp-pixels" class="pixel-matrix" aria-labelledby="lbl-pixels"></div>
+
               <dl class="insp-dl">
                 <dt id="lbl-coords">Article 9 Coords</dt><dd id="insp-coords" class="mono">-</dd>
-                <dt id="lbl-pixels">Sampled Pixels</dt><dd id="insp-pixels" class="tabular">-</dd>
-                <dt id="lbl-years">Loss Years</dt><dd id="insp-years" class="tabular">-</dd>
+                <dt id="lbl-years">Loss Years</dt><dd id="insp-years" class="tabular mono">-</dd>
                 <dt id="lbl-sha">Baseline Digest</dt><dd id="insp-sha" class="mono">-</dd>
               </dl>
 
@@ -197,14 +208,14 @@
                 <dl class="insp-dl">
                   <dt id="lbl-farmer">Grower</dt><dd id="insp-farmer">-</dd>
                   <dt id="lbl-phone">Contact</dt><dd id="insp-phone" class="mono">-</dd>
-                  <dt id="lbl-price">Farmgate</dt><dd id="insp-price" class="tabular">-</dd>
+                  <dt id="lbl-price">Farmgate</dt><dd id="insp-price" class="tabular mono">-</dd>
                 </dl>
               </div>
             </div>
           </aside>
         </section>
 
-        <section class="card" aria-labelledby="plots-heading">
+        <section class="card roster-band" aria-labelledby="plots-heading">
           <div class="card-head">
             <h2 id="plots-heading">Lot Plot Roster</h2>
             <div id="roster-filters" class="filter-bar" role="group" aria-label="Filter plots by screening verdict">
@@ -221,7 +232,7 @@
           </div>
         </section>
 
-        <section class="card" aria-labelledby="ledger-heading">
+        <section class="card ledger-band" aria-labelledby="ledger-heading">
           <div class="card-head">
             <h2 id="ledger-heading">Disclosure Ledger</h2>
             <a id="buyer-link" href="https://plotline-eudr-buyer.pages.dev/" target="_blank" rel="noopener">Open Hanseatic Buyer Origin</a>

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hanseatic Roasters GmbH - EUDR Lot Intake</title>
+    <link rel="stylesheet" href="./fonts.css">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
@@ -12,50 +13,56 @@
     <div class="page-shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <div class="assistant-head">
-          <h2 id="assistant-heading" class="sr-only">Ask Hanseatic Roasters</h2>
+          <h2 id="assistant-heading">Ask Hanseatic Roasters</h2>
           <span id="assistant-tag" class="scope-tag">HS 0901 Intake</span>
         </div>
-        <p id="assistant-desc" class="assistant-desc">Inspect published HS 0901 coffee rules, Article 9 thresholds, and allowed vs rejected keys. Model calls use your provider below; incoming lots confirm inside this site's window. Reference panel controls below use English.</p>
-        <p id="assistant-status" role="status">Connecting assistant...</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+        <div class="assistant-body">
+          <p id="assistant-desc" class="assistant-desc">Inspect published HS 0901 coffee rules, Article 9 thresholds, and allowed vs rejected keys. Model calls use your provider below; incoming lots confirm inside this site's window. Reference panel controls below use English.</p>
+          <p id="assistant-status" role="status">Connecting assistant...</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
           </div>
-          <div data-ns-slot="settings"></div>
         </div>
       </section>
 
+      <header class="app-masthead">
+        <div class="masthead-brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="2" fill="none" stroke="#e0a94c" stroke-width="2"/>
+            <path d="M8 10h12M8 14h12M8 18h7" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="masthead-wordmark">HANSEATIC ROASTERS</span>
+          <span class="masthead-sep" aria-hidden="true"></span>
+          <span id="hero-pill" class="status-pill">Article 9 Intake Active</span>
+        </div>
+
+        <nav class="peer-nav" aria-label="Plotline agentic web origins">
+          <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
+          <a id="nav-evidence" class="peer-pill" href="https://plotline-eudr-evidence.pages.dev/">Evidence Peer</a>
+          <a id="nav-buyer" class="peer-pill active" href="https://plotline-eudr-buyer.pages.dev/" aria-current="page">Buyer Intake</a>
+        </nav>
+
+        <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+          <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </header>
+
       <main class="content">
         <header class="hero">
-          <div class="utility-strip">
-            <nav class="peer-nav" aria-label="Plotline agentic web origins">
-              <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
-              <a id="nav-evidence" class="peer-pill" href="https://plotline-eudr-evidence.pages.dev/">Evidence Peer</a>
-              <a id="nav-buyer" class="peer-pill active" href="https://plotline-eudr-buyer.pages.dev/" aria-current="page">Buyer Intake</a>
-            </nav>
-            <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
-              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
-              <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
-              <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
-              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
-            </div>
-          </div>
-
           <div class="hero-top">
             <div class="brand-lockup">
-              <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-                <rect x="2" y="2" width="24" height="24" rx="5" fill="#1b4670"/>
-                <path d="M8 10h12M8 14h12M8 18h7" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
-              </svg>
-              <div>
-                <h1 id="hero-title">Hanseatic Roasters GmbH - EUDR Intake</h1>
-                <p id="hero-meta" class="hero-meta">Hamburg, Germany | EU Coffee Importer / Operator | Commodity HS 0901 Coffee</p>
-              </div>
+              <h1 id="hero-title">Hanseatic Roasters GmbH - EUDR Intake</h1>
+              <p id="hero-meta" class="hero-meta mono">Hamburg, Germany | EU Coffee Importer / Operator | Commodity HS 0901 Coffee</p>
             </div>
-            <span id="hero-pill" class="status-pill">Article 9 Intake Active</span>
           </div>
           <p id="hero-sub" class="hero-sub">Publishes machine-readable EUDR intake criteria and accepts minimal Article 9 export-lot dossiers through a browser-gated write window. Farmer rosters, phones, and farmgate prices are actively rejected by schema validation.</p>
         </header>

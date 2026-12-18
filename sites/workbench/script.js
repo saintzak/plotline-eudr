@@ -1027,9 +1027,43 @@ class WorkbenchPage {
     }
 
     const px = plot.pixels || { total: 0, forest2020: 0, lossAfterCutoff: 0, both: 0 };
-    document.querySelector("#insp-pixels").textContent = plot.pending_screen
-      ? t(L, "pixels_pending")
-      : t(L, "pixels_val", { total: fmt.format(px.total), forest: fmt.format(px.forest2020), loss: fmt.format(px.lossAfterCutoff), both: fmt.format(px.both) });
+    const pxEl = document.querySelector("#insp-pixels");
+    if (pxEl) {
+      pxEl.textContent = "";
+      if (plot.pending_screen) {
+        const pendingSpan = document.createElement("span");
+        pendingSpan.className = "px-pending";
+        pendingSpan.textContent = t(L, "pixels_pending");
+        pxEl.appendChild(pendingSpan);
+      } else {
+        const cells = [
+          { label: t(L, "px_total"), value: fmt.format(px.total), tone: "" },
+          { label: t(L, "px_forest"), value: fmt.format(px.forest2020), tone: "" },
+          {
+            label: t(L, "px_loss"),
+            value: fmt.format(px.lossAfterCutoff),
+            tone: px.lossAfterCutoff > 0 && px.both === 0 ? "is-amber" : "",
+          },
+          {
+            label: t(L, "px_overlap"),
+            value: fmt.format(px.both),
+            tone: px.both > 0 ? "is-risk" : "is-clear",
+          },
+        ];
+        for (const item of cells) {
+          const cell = document.createElement("div");
+          cell.className = `px-cell ${item.tone}`.trim();
+          const lbl = document.createElement("span");
+          lbl.className = "px-label";
+          lbl.textContent = item.label;
+          const val = document.createElement("strong");
+          val.className = "px-val mono";
+          val.textContent = item.value;
+          cell.append(lbl, val);
+          pxEl.appendChild(cell);
+        }
+      }
+    }
     document.querySelector("#insp-years").textContent = Array.isArray(plot.loss_years) && plot.loss_years.length
       ? plot.loss_years.join(", ")
       : t(L, "years_none");
@@ -1134,6 +1168,8 @@ class WorkbenchPage {
     this.applyLanguageChrome();
     const summary = this.getLot();
     const isBlocked = summary.risk_refs.length > 0 || summary.pending_refs.length > 0;
+    const mastLot = document.querySelector("#masthead-lot-code");
+    if (mastLot) mastLot.textContent = this.lot.lot_id || "VN-DL-0412";
     const metaEl = document.querySelector("#lot-meta");
     if (metaEl) {
       metaEl.textContent = t(L, "lot_meta_fmt", {

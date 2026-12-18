@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{BRAND}}</title>
+    <link rel="stylesheet" href="./fonts.css">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
@@ -12,41 +13,55 @@
     <div class="page-shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <div class="assistant-head">
-          <h2 id="assistant-heading" class="sr-only">Ask Forest Evidence Peer</h2>
+          <h2 id="assistant-heading">Ask Forest Evidence Peer</h2>
           <span class="scope-tag">Open Agentic Web 0.3</span>
         </div>
-        <p id="assistant-desc" class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules. Cross-origin checks run inside this browser frame without uploads. Reference panel controls below use English.</p>
-        <p id="assistant-status" role="status">Connecting assistant...</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+        <div class="assistant-body">
+          <p id="assistant-desc" class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules. Cross-origin checks run inside this browser frame without uploads. Reference panel controls below use English.</p>
+          <p id="assistant-status" role="status">Connecting assistant...</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
           </div>
-          <div data-ns-slot="settings"></div>
         </div>
       </section>
 
+      <header class="app-masthead">
+        <div class="masthead-brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="2" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="14" y1="2" x2="14" y2="26" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.5"/>
+            <line x1="2" y1="14" x2="26" y2="14" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.5"/>
+            <circle cx="14" cy="14" r="3" fill="#38bdf8"/>
+          </svg>
+          <span class="masthead-wordmark">CANOPY EVIDENCE</span>
+          <span class="masthead-sep" aria-hidden="true"></span>
+          <span id="cov-badge" class="status-pill mono">Checking AOI...</span>
+        </div>
+
+        <nav class="peer-nav" aria-label="Plotline agentic web origins">
+          <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
+          <a id="nav-evidence" class="peer-pill active" href="./" aria-current="page">Evidence Peer</a>
+          <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
+        </nav>
+
+        <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+          <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </header>
+
       <main class="content">
         <header class="hero">
-          <div class="utility-strip">
-            <nav class="peer-nav" aria-label="Plotline agentic web origins">
-              <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
-              <a id="nav-evidence" class="peer-pill active" href="./" aria-current="page">Evidence Peer</a>
-              <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
-            </nav>
-            <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">
-              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
-              <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
-              <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
-              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
-            </div>
-          </div>
-
           <div class="hero-top">
             <h1>{{BRAND}}</h1>
-            <span id="cov-badge" class="status-pill">Checking AOI...</span>
           </div>
           <p id="hero-sub" class="hero-sub">Static, verifiable EUDR convergence-of-evidence peer for <strong>{{REGION}}</strong>. Evaluates plots locally in the browser against public JRC GFC2020 (10 m) and Hansen GFC post-2020 loss (30 m) rasters using <code>@canopy-peer/check</code>.</p>
           <div id="tile-metrics" class="metric-strip" aria-label="AOI pixel breakdown">
@@ -74,7 +89,7 @@
               <canvas id="evidence-canvas" width="722" height="720" aria-label="Interactive forest evidence raster tile"></canvas>
             </div>
             <aside class="explorer-side" aria-label="Raster legend and cursor readout">
-              <div>
+              <div class="ev-side-block">
                 <h3 id="legend-heading">Layer Legend</h3>
                 <ul class="ev-legend-list">
                   <li><span class="ev-swatch forest" aria-hidden="true"></span><span id="leg-ev-forest">Forest 2020 (JRC)</span></li>
@@ -83,7 +98,7 @@
                 </ul>
               </div>
               <div class="pixel-inspector-box">
-                <h3 id="pixel-box-title">Map Cursor Readout</h3>
+                <div class="pixel-box-head"><h3 id="pixel-box-title">Map Cursor Readout</h3></div>
                 <span id="hover-readout" class="mono readout">Move cursor over map to inspect local forest cover; click any spot to run a test screen.</span>
               </div>
               <p id="scale-note" class="muted-note">Grid: 10.0 x 10.0 km AOI | 1 px = ~27.7 m (~0.077 ha)</p>

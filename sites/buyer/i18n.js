@@ -86,7 +86,7 @@ const RAW_MESSAGES = {
     hero_meta: "Hamburg, Đức | Nhà nhập khẩu / Thương nhân cà phê EU | Mặt hàng Cà phê HS 0901",
     hero_pill: "Cổng nhận Điều 9 đang mở",
     hero_sub: "Công bố quy chuẩn EUDR ở dạng máy đọc được và tiếp nhận hồ sơ tối giản Điều 9 qua cửa sổ xác nhận của bên mua. Danh sách nông hộ, số điện thoại và giá VND bị schema chủ động từ chối.",
-    contract_heading: "Hợp đồng dữ liệu Điều 9: Được phép vs Bị chặn",
+    contract_heading: "Hợp đồng dữ liệu Điều 9: Được phép và Bị chặn",
     contract_sub: "Hai bên thống nhất ranh giới tối giản dữ liệu được kiểm tra tự động trong cửa sổ xác nhận của nhà mua trước khi lưu biên nhận.",
     allowed_head: "Trường hồ sơ Điều 9 được tiếp nhận",
     blocked_head: "Khóa riêng tư bị giữ kín & chặn bởi Schema",

@@ -170,10 +170,15 @@ export class AssistantMount {
         const ul = document.createElement("ul");
         for (const [label, key] of itemsList) {
           const li = document.createElement("li");
-          const code = document.createElement("code");
-          code.className = "mono key-cap";
-          code.textContent = key;
-          li.append(document.createTextNode(`${label} `), code);
+          li.append(document.createTextNode(`${label} `));
+          const keyParts = String(key).split(/,\s*/);
+          keyParts.forEach((part, idx) => {
+            const code = document.createElement("code");
+            code.className = "mono key-cap";
+            code.textContent = part;
+            if (idx > 0) li.append(document.createTextNode(" "));
+            li.append(code);
+          });
           ul.append(li);
         }
         col.append(h3, ul);
