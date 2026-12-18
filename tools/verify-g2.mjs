@@ -13,14 +13,19 @@ const ALLOWED_INITIAL_ORIGIN = new URL(WORKBENCH_URL).origin;
 function findChrome() {
   const candidates = [
     process.env.CHROME,
+    process.env.CHROME_PATH,
     path.join(process.env.ProgramFiles || "", "Google", "Chrome", "Application", "chrome.exe"),
     path.join(process.env["ProgramFiles(x86)"] || "", "Google", "Chrome", "Application", "chrome.exe"),
     path.join(process.env.LocalAppData || "", "Google", "Chrome", "Application", "chrome.exe"),
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
   ].filter(Boolean);
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
-  throw new Error("Chrome executable not found.");
+  throw new Error("Chrome or Chromium executable not found.");
 }
 
 class CdpClient {
@@ -80,6 +85,7 @@ async function launchChrome() {
   const profileDir = await mkdtemp(path.join(os.tmpdir(), "plotline-g2-"));
   const proc = spawn(chromePath, [
     "--headless=new",
+    "--no-sandbox",
     "--remote-debugging-port=0",
     `--user-data-dir=${profileDir}`,
     "--no-first-run",
@@ -283,7 +289,32 @@ async function main() {
     assert(liveVerify.counts.clear >= 40, `Expected >=40 clear plots, got ${JSON.stringify(liveVerify.counts)}`);
     console.log(`   PASS: ${liveVerify.text} | counts=${JSON.stringify(liveVerify.counts)}`);
 
-    console.log("4. Testing Send Dossier -> Escape abort (0 popups, 0 postMessage, 0 ledger entries)...");
+    console.log("4. Testing BLOCKED-state Send guard (0 dialogs, 0 popups, 0 buyer requests)...");
+    const targetsBeforeBlockedSend = createdTargets.length;
+    const reqsBeforeBlockedSend = seenRequests.length;
+    await clickSelector(cdp, sessionId, "#btn-send-dossier");
+    await new Promise((r) => setTimeout(r, 700));
+    const blockedDialogOpen = await evalJs(cdp, sessionId, "Boolean(document.querySelector('dialog.assistant-review[open]'))");
+    assert.equal(blockedDialogOpen, false, "Review dialog must not open manually while lot is BLOCKED");
+    const blockedHint = await evalJs(cdp, sessionId, 'document.querySelector("#blocked-hint")?.textContent || ""');
+    assert(blockedHint.toLowerCase().includes("rebalance first"), `Missing rebalance-first banner hint: ${blockedHint}`);
+    const buyerReqsWhileBlocked = seenRequests.slice(reqsBeforeBlockedSend).filter((r) => r.url.startsWith(BUYER_ORIGIN));
+    assert.equal(buyerReqsWhileBlocked.length, 0, `Buyer origin contacted while BLOCKED: ${JSON.stringify(buyerReqsWhileBlocked)}`);
+    const newTargetsWhileBlocked = createdTargets.slice(targetsBeforeBlockedSend).filter((t) => t.type === "page");
+    assert.equal(newTargetsWhileBlocked.length, 0, `Popup opened while BLOCKED: ${JSON.stringify(newTargetsWhileBlocked)}`);
+    console.log(`   PASS: Blocked send stayed local with banner hint: "${blockedHint}"`);
+
+    console.log("5. Rebalancing lot -> Escape abort -> Confirm -> Buyer write-window -> Ledger persistence...");
+    console.log("   5a. Clicking #btn-rebalance...");
+    await clickSelector(cdp, sessionId, "#btn-rebalance");
+    await waitFor(
+      () => evalJs(cdp, sessionId, 'document.querySelector("#banner-state")?.textContent === "READY"'),
+      5000,
+      100,
+      "READY banner after rebalance"
+    );
+
+    console.log("   5b. Testing READY-state Send Dossier -> Escape abort...");
     const targetsBeforeEscape = createdTargets.length;
     const postMsgBeforeEscape = await evalJs(cdp, sessionId, "window.__g2PostMessages.length");
     await clickSelector(cdp, sessionId, "#btn-send-dossier");
@@ -294,7 +325,7 @@ async function main() {
       "send_dossier review dialog"
     );
     await pressEscape(cdp, sessionId);
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 800));
     const dialogStillOpen = await evalJs(cdp, sessionId, "Boolean(document.querySelector('dialog.assistant-review[open]'))");
     assert.equal(dialogStillOpen, false, "Review dialog stayed open after Escape");
     const newTargetsEscape = createdTargets.slice(targetsBeforeEscape).filter((t) => t.type === "page");
@@ -305,17 +336,7 @@ async function main() {
     assert.equal(ledgerCountEscape, 0, "Ledger mutated after Escape");
     console.log("   PASS: Escape closed dialog with 0 popups, 0 postMessage calls, and 0 ledger mutations.");
 
-    console.log("5. Rebalancing lot -> Send Dossier -> Confirm -> Buyer write-window -> Ledger persistence...");
-    console.log("   5a. Clicking #btn-rebalance...");
-    await clickSelector(cdp, sessionId, "#btn-rebalance");
-    await waitFor(
-      () => evalJs(cdp, sessionId, 'document.querySelector("#banner-state")?.textContent === "READY"'),
-      5000,
-      100,
-      "READY banner after rebalance"
-    );
-
-    console.log("   5b. Clicking #btn-send-dossier...");
+    console.log("   5c. Clicking #btn-send-dossier again to confirm...");
     await clickSelector(cdp, sessionId, "#btn-send-dossier");
     await waitFor(
       () => evalJs(cdp, sessionId, "Boolean(document.querySelector('dialog.assistant-review[open]'))"),
@@ -323,14 +344,14 @@ async function main() {
       100,
       "send_dossier review dialog for confirm"
     );
-    console.log("   5c. Clicking Confirm in review dialog...");
+    console.log("   5d. Clicking Confirm in review dialog...");
     await clickSelector(cdp, sessionId, "dialog.assistant-review button:not(.assistant-decline)", { allowCloseOnRelease: true });
 
     const popupTarget = await waitFor(async () => {
       const { targetInfos: targets } = await cdp.send("Target.getTargets");
       return targets.find((t) => t.type === "page" && t.targetId !== mainTarget.targetId && t.url.startsWith(BUYER_ORIGIN)) || null;
     }, 15000, 150, "buyer popup navigation");
-    console.log(`   5d. Popup target navigated: ${popupTarget.url}`);
+    console.log(`   5e. Popup target navigated: ${popupTarget.url}`);
 
     const { sessionId: popupSid } = await cdp.send("Target.attachToTarget", { targetId: popupTarget.targetId, flatten: true });
     await cdp.send("Runtime.enable", {}, popupSid);
@@ -345,7 +366,7 @@ async function main() {
     const popupBodyText = await evalJs(cdp, popupSid, "document.body.innerText");
     assert(popupBodyText.includes("VN-DL-0412"), "Buyer popup missing lot ID");
     assert(popupBodyText.includes("farmer_roster"), "Buyer popup missing withheld fields notice");
-    console.log("   5e. Clicking #buyer-confirm-btn inside buyer popup...");
+    console.log("   5f. Clicking #buyer-confirm-btn inside buyer popup...");
     await clickSelector(cdp, popupSid, "#buyer-confirm-btn", { allowCloseOnRelease: true });
     await cdp.send("Target.activateTarget", { targetId: mainTarget.targetId }).catch(() => {});
 
@@ -367,7 +388,7 @@ async function main() {
       "buyer origin persisted dossier card"
     );
     assert(buyerCardText.includes("VN-DL-0412"), "Buyer dossier card missing lot ID");
-    assert(!buyerCardText.includes("Nguyen Van Minh"), "LEAK DETECTED: private farmer name on buyer origin!");
+    assert(!buyerCardText.includes("Grower F-0") && !buyerCardText.includes("H'Hen") && !buyerCardText.includes("Nguyen Van Minh"), "LEAK DETECTED: private farmer name on buyer origin!");
     assert(!buyerCardText.includes("114500"), "LEAK DETECTED: farmgate price on buyer origin!");
     assert.equal(consoleErrors.length, 0, `Console errors observed: ${JSON.stringify(consoleErrors)}`);
     assert.equal(uncaughtExceptions.length, 0, `Uncaught exceptions observed: ${JSON.stringify(uncaughtExceptions)}`);

@@ -250,3 +250,31 @@ test("real Dak Lak raster smoke test against 47 lot plots and out-of-bounds chec
   ], { cutoffYear: 2020, minPixels: 2 });
   assert.equal(oob[0].verdict, "no_coverage");
 });
+
+test("private withheld field lists align across workbench, buyer, and write-window guard", async () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const canonical = [
+    "farmer_roster",
+    "national_ids_and_phones",
+    "farmgate_prices_vnd",
+    "internal_notes",
+  ];
+  const reqJson = JSON.parse(await readFile(path.join(repoRoot, "sites/buyer/requirements.json"), "utf8"));
+  assert.deepEqual(reqJson.withheld_private_fields, canonical);
+
+  const buyerMod = await import("../../../sites/buyer/script.js");
+  assert.deepEqual(buyerMod.DEFAULT_REQUIREMENTS.withheld_private_fields, canonical);
+
+  const wbSrc = await readFile(path.join(repoRoot, "sites/workbench/script.js"), "utf8");
+  for (const key of canonical) {
+    assert(wbSrc.includes(`"${key}"`), `Missing canonical key ${key} in workbench/script.js`);
+  }
+
+  const wwSrc = await readFile(path.join(repoRoot, "sites/buyer/bridge/write-window.js"), "utf8");
+  const m = wwSrc.match(/const FORBIDDEN_KEYS = new Set\(\[([\s\S]*?)\]\);/);
+  assert(m, "FORBIDDEN_KEYS set missing in write-window.js");
+  const forbidden = new Set(Array.from(m[1].matchAll(/"([^"]+)"/g), (x) => x[1]));
+  for (const key of canonical) {
+    assert(forbidden.has(key), `FORBIDDEN_KEYS must be a superset containing ${key}`);
+  }
+});

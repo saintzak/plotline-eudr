@@ -1,0 +1,54 @@
+name: Conformance and Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run @canopy-peer/check unit and real-raster smoke tests
+        run: node --test packages/canopy-check/test/check.test.mjs
+
+      - name: Enforce LLM prompt and tool schema budgets
+        run: node tools/budget-check.mjs
+
+      - name: Enforce zero AI-slop text and code hygiene scan
+        run: node tools/slop-check.mjs
+
+  live-browser-checks:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install headless Chrome for live conformance scripts
+        uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Verify zero third-party requests and 5-language responsive layout
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tools/no-third-party.mjs
+
+      - name: Verify BYOK canary key isolation
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tools/key-canary.mjs
+
+      - name: Verify Gate G2 cross-origin iframe and buyer write-window flow
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tools/verify-g2.mjs https://plotline-eudr.pages.dev
