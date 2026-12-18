@@ -11,9 +11,12 @@
   <body>
     <div class="shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Lot Steward</h2>
-        <p>Optional AI copilot using plot references only. Coordinates, farmer rosters, and prices stay inside your browser.</p>
-        <p class="assistant-note">All model calls use your selected AI provider in settings below. Peer contacts and dossier disclosures always ask you first.</p>
+        <div class="assistant-head">
+          <h2 id="assistant-heading">Ask Lot Steward</h2>
+          <span class="scope-tag">Plot Refs Only</span>
+        </div>
+        <p class="assistant-desc">Optional AI copilot using plot references and net weights only. Coordinates, farmer rosters, and VND farmgate prices stay inside your browser.</p>
+        <p class="assistant-note">Model calls run only with your selected provider below. Peer contacts and dossier disclosures always ask you first.</p>
         <p id="assistant-status" role="status">Connecting assistant...</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -27,31 +30,141 @@
 
       <main class="workspace">
         <header class="topbar">
-          <div>
-            <span class="eyebrow">Open Agentic Web MVP 0.3 - Synthetic farms on real public satellite data</span>
-            <h1>Plotline Cooperative Workbench</h1>
-            <p id="lot-meta" class="subtitle">Loading lot VN-DL-0412...</p>
+          <div class="topbar-main">
+            <div class="brand-lockup">
+              <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <rect x="2" y="2" width="24" height="24" rx="5" fill="#184a37"/>
+                <polygon points="8,19 14,7 20,19" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="14" cy="15" r="2.2" fill="#f59e0b"/>
+              </svg>
+              <div>
+                <h1>Plotline Cooperative Workbench</h1>
+                <p id="lot-meta" class="subtitle">Loading Dak Lak coffee lot...</p>
+              </div>
+            </div>
+
+            <div class="scenario-bar" role="group" aria-label="Lot and GeoJSON dataset controls">
+              <button id="btn-sample-geojson" type="button" class="secondary">Load Mixed GeoJSON</button>
+              <label class="file-btn secondary" for="geojson-upload">Upload GeoJSON</label>
+              <input id="geojson-upload" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden>
+              <button id="btn-reset-lot" type="button" class="secondary" hidden>Reset VN-DL-0412</button>
+            </div>
           </div>
-          <p class="disclaimer">Risk screening against public forest layers only, not a legal determination.</p>
+          <p id="dataset-notice" class="disclaimer">Sample Dak Lak cooperative lot (synthetic farm records on real public satellite pixels). Deterministic screening only, not a legal determination under Reg. (EU) 2023/1115.</p>
         </header>
 
         <section id="lot-status-banner" class="banner banner-blocked" role="status" aria-live="polite">
-          <div>
-            <strong id="banner-state">BLOCKED</strong>
-            <span id="banner-detail">Loading lot status...</span>
+          <div class="banner-summary">
+            <div class="banner-headline">
+              <strong id="banner-state">BLOCKED</strong>
+              <span id="banner-detail">Loading lot readiness...</span>
+            </div>
+            <div class="tonnage-row">
+              <span id="tonnage-label" class="mono">0 / 18,000 kg target</span>
+              <div class="tonnage-track" aria-hidden="true">
+                <div id="tonnage-fill" class="tonnage-fill"></div>
+              </div>
+            </div>
           </div>
           <div class="banner-actions">
             <button id="btn-reverify" type="button" class="secondary">Re-verify with evidence peer</button>
             <button id="btn-rebalance" type="button">Rebalance lot</button>
             <button id="btn-undo" type="button" class="secondary" disabled>Undo</button>
+            <button id="btn-export-geojson" type="button" class="secondary">Export Art. 9 GeoJSON</button>
             <button id="btn-send-dossier" type="button" class="accent">Send dossier</button>
           </div>
         </section>
 
+        <section class="workbench-grid" aria-label="Spatial screening canvas and plot inspector">
+          <section id="map-card" class="card map-card" aria-labelledby="map-heading">
+            <div class="card-head">
+              <h2 id="map-heading">Dak Lak AOI Map (10 x 10 km Corridor)</h2>
+              <span id="evidence-stamp" class="stamp mono">Cached Dak Lak AOI digest</span>
+            </div>
+
+            <div class="map-toolbar">
+              <div class="layer-controls">
+                <label><input id="toggle-basemap" type="checkbox" checked> Sentinel-2</label>
+                <label><input id="toggle-overlay" type="checkbox" checked> Forest 2020 &amp; Loss</label>
+              </div>
+              <div class="zoom-controls">
+                <button id="btn-focus-flagged" type="button" class="mini secondary">Focus Flagged</button>
+                <button id="btn-zoom-out" type="button" class="mini secondary" aria-label="Zoom out">-</button>
+                <span id="zoom-readout" class="mono">100%</span>
+                <button id="btn-zoom-in" type="button" class="mini secondary" aria-label="Zoom in">+</button>
+                <button id="btn-zoom-reset" type="button" class="mini secondary">Reset</button>
+              </div>
+            </div>
+
+            <div id="map-dropzone" class="map-stage" aria-label="Interactive Sentinel-2 map with GeoJSON drag-and-drop">
+              <div id="map-viewport" class="map-viewport">
+                <img id="map-basemap" src="./assets/dak-lak-s2-20260406.webp" alt="Sentinel-2 cloudless L2A composite for Dak Lak AOI" draggable="false">
+                <img id="map-raster-overlay" src="./assets/dak-lak-forest-overlay.webp" alt="JRC GFC2020 forest and Hansen GFC post-2020 loss overlay" draggable="false">
+                <svg id="map-svg" viewBox="0 0 1083 1080" role="img" aria-label="Cooperative coffee plot geometries overlaid on satellite pixels"></svg>
+              </div>
+              <div id="drop-overlay" class="drop-overlay" hidden>Drop GeoJSON FeatureCollection to screen in browser</div>
+            </div>
+
+            <div class="map-legend" aria-label="Map symbol legend">
+              <span><i class="swatch clear"></i> Clear point (&lt;=4 ha)</span>
+              <span><i class="swatch poly"></i> Polygon (&gt;4 ha)</span>
+              <span><i class="swatch amber"></i> Non-forest tree loss</span>
+              <span><i class="swatch risk"></i> Deforestation risk</span>
+              <span><i class="swatch excluded"></i> Excluded</span>
+            </div>
+
+            <p id="map-attribution" class="attribution">Contains modified Copernicus Sentinel data 2026 (S2B_48PZV_20260406_0_L2A, 0.04% cloud) | JRC GFC2020 V4 | Hansen GFC 2025 v1.13 (CC BY 4.0)</p>
+          </section>
+
+          <aside id="plot-inspector" class="card inspector" aria-labelledby="inspector-heading">
+            <div class="card-head">
+              <h2 id="inspector-heading">Plot Evidence Inspector</h2>
+              <span id="insp-verdict" class="verdict-pill risk">deforestation_risk</span>
+            </div>
+
+            <div id="insp-body" class="insp-body">
+              <div class="insp-title-row">
+                <strong id="insp-ref" class="mono">P-017</strong>
+                <span id="insp-meta" class="mono">2.20 ha | Point | 480 kg</span>
+              </div>
+              <p id="insp-reason" class="insp-reason">Loading plot details...</p>
+
+              <dl class="insp-dl">
+                <dt>Article 9 Coords</dt><dd id="insp-coords" class="mono">-</dd>
+                <dt>Sampled Pixels</dt><dd id="insp-pixels" class="mono">-</dd>
+                <dt>Loss Years</dt><dd id="insp-years" class="mono">-</dd>
+                <dt>Baseline Digest</dt><dd id="insp-sha" class="mono">-</dd>
+              </dl>
+
+              <div class="insp-actions">
+                <button id="btn-toggle-plot" type="button">Exclude this plot</button>
+              </div>
+
+              <div class="private-box">
+                <div class="private-head">
+                  <strong>Cooperative Record</strong>
+                  <span class="scope-tag">Withheld Locally</span>
+                </div>
+                <dl class="insp-dl">
+                  <dt>Grower</dt><dd id="insp-farmer">-</dd>
+                  <dt>Contact</dt><dd id="insp-phone" class="mono">-</dd>
+                  <dt>Farmgate</dt><dd id="insp-price" class="mono">-</dd>
+                </dl>
+              </div>
+            </div>
+          </aside>
+        </section>
+
         <section class="card" aria-labelledby="plots-heading">
           <div class="card-head">
-            <h2 id="plots-heading">Lot Plots &amp; Screening Status</h2>
-            <span id="evidence-stamp" class="stamp">Local baseline</span>
+            <h2 id="plots-heading">Lot Plot Roster</h2>
+            <div id="roster-filters" class="filter-bar" role="group" aria-label="Filter plots by screening verdict">
+              <button type="button" class="mini filter-btn active" data-filter="all">All</button>
+              <button type="button" class="mini filter-btn" data-filter="flagged">Flagged</button>
+              <button type="button" class="mini filter-btn" data-filter="polygon">Polygon &gt;4 ha</button>
+              <button type="button" class="mini filter-btn" data-filter="excluded">Excluded</button>
+              <button type="button" class="mini filter-btn" data-filter="no_coverage">No coverage</button>
+            </div>
           </div>
           <div id="plot-grid" class="plot-grid" role="list"></div>
         </section>
@@ -59,9 +172,9 @@
         <section class="card" aria-labelledby="ledger-heading">
           <div class="card-head">
             <h2 id="ledger-heading">Disclosure Ledger</h2>
-            <a id="buyer-link" href="https://plotline-eudr-buyer.pages.dev/" target="_blank" rel="noopener">Open Buyer Origin</a>
+            <a id="buyer-link" href="https://plotline-eudr-buyer.pages.dev/" target="_blank" rel="noopener">Open Hanseatic Buyer Origin</a>
           </div>
-          <p class="muted-note">Records only what left this browser, to which origin, and which private fields were withheld.</p>
+          <p class="muted-note">Logs each confirmed Article 9 transfer from this browser, listing the destination origin and private fields withheld locally.</p>
           <div id="ledger-list" class="ledger-list"></div>
         </section>
       </main>

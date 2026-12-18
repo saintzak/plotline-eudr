@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hanseatic Roasters EUDR Intake</title>
+    <title>Hanseatic Roasters GmbH - EUDR Lot Intake</title>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./script.js"></script>
     <script type="module" src="./site.js"></script>
@@ -11,9 +11,12 @@
   <body>
     <div class="page-shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Buyer Intake Desk</h2>
-        <p>Inspect published HS 0901 coffee intake rules, geolocation thresholds, and Article 9 minimal field requirements.</p>
-        <p class="assistant-note">Model requests use your selected AI provider in the settings below. Dossier submissions from the cooperative open in this site's own confirmation window.</p>
+        <div class="assistant-head">
+          <h2 id="assistant-heading">Ask Buyer Intake Desk</h2>
+          <span class="scope-tag">HS 0901 Desk</span>
+        </div>
+        <p class="assistant-desc">Inspect published HS 0901 coffee due-diligence rules, Article 9 geolocation thresholds, and accepted vs rejected data keys.</p>
+        <p class="assistant-note">Model calls run only with your selected AI provider below. Incoming cooperative dossiers always confirm inside this site's own window first.</p>
         <p id="assistant-status" role="status">Connecting assistant...</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -27,29 +30,54 @@
 
       <main class="content">
         <header class="hero">
-          <span class="badge">Synthetic EU Medium/Large Operator Peer (MVP Profile 0.3)</span>
-          <h1>Hanseatic Roasters GmbH - EUDR Lot Intake</h1>
-          <p>Publishes HS 0901 coffee due-diligence requirements and receives minimal Article 9 lot dossiers via consent-gated origin bridge. Never requests farmer names or farmgate prices.</p>
+          <div class="hero-top">
+            <div class="brand-lockup">
+              <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <rect x="2" y="2" width="24" height="24" rx="5" fill="#1b4670"/>
+                <path d="M8 10h12M8 14h12M8 18h7" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <h1>Hanseatic Roasters GmbH - EUDR Intake</h1>
+                <p class="hero-meta">Hamburg, Germany | Medium / Large EU Operator | Commodity HS 0901 Coffee</p>
+              </div>
+            </div>
+            <span class="status-pill">Article 9 Intake Active</span>
+          </div>
+          <p class="hero-sub">Publishes machine-readable EUDR intake criteria and accepts minimal Article 9 export-lot dossiers through a browser-gated write window. Farmer rosters, phones, and farmgate prices are actively rejected by schema validation.</p>
         </header>
 
-        <section class="card" aria-labelledby="req-heading">
-          <h2 id="req-heading">Published Intake Requirements (HS 0901)</h2>
+        <section class="panel" aria-labelledby="contract-heading">
+          <h2 id="contract-heading">Article 9 Allowed vs Prohibited Data Contract</h2>
+          <p class="panel-sub">Both peers agree on a strict data minimization boundary enforced inside <code>WriteWindow.hasForbiddenKeys()</code> before any receipt is saved.</p>
+          <div class="contract-split">
+            <div class="contract-col allowed">
+              <h3>Accepted Article 9 Dossier Fields</h3>
+              <ul id="contract-disclosed" class="field-list mono"></ul>
+            </div>
+            <div class="contract-col blocked">
+              <h3>Withheld &amp; Schema-Rejected Private Keys</h3>
+              <ul id="contract-withheld" class="field-list mono"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="req-heading">
+          <h2 id="req-heading">Regulatory &amp; Geolocation Parameters (HS 0901)</h2>
           <dl id="req-grid" class="meta-grid">
             <dt>Regulation</dt><dd id="req-reg">Loading...</dd>
-            <dt>Effective Date</dt><dd id="req-date">2026-12-30</dd>
-            <dt>Cutoff Date</dt><dd id="req-cutoff">2020-12-31</dd>
-            <dt>Geolocation</dt><dd id="req-geo">Point (>=6 decimals) for <=4 ha; polygon >4 ha</dd>
-            <dt>Required Fields</dt><dd id="req-disclosed">-</dd>
-            <dt>Withheld by Sender</dt><dd id="req-withheld">-</dd>
+            <dt>Effective Date</dt><dd id="req-date" class="mono">2026-12-30</dd>
+            <dt>Deforestation Cutoff</dt><dd id="req-cutoff" class="mono">2020-12-31</dd>
+            <dt>Country Context</dt><dd id="req-origin">-</dd>
+            <dt>Geolocation Rules</dt><dd id="req-geo">Point (&gt;= 6 decimal places) for &lt;= 4 ha; full Polygon for &gt; 4 ha</dd>
           </dl>
         </section>
 
-        <section class="card" aria-labelledby="ledger-heading">
+        <section class="panel" aria-labelledby="ledger-heading">
           <div class="card-head">
-            <h2 id="ledger-heading">Received Dossiers (Browser Local)</h2>
+            <h2 id="ledger-heading">Received Dossiers Ledger (Origin LocalStorage)</h2>
             <button id="clear-dossiers" type="button" class="secondary">Clear Local Intake</button>
           </div>
-          <p class="muted-note">Records confirmed in this origin's intake window are persisted here in browser localStorage.</p>
+          <p class="muted-note">Only lots explicitly accepted in this origin's confirmation popup are persisted here.</p>
           <div id="dossier-list" class="dossier-list"></div>
         </section>
       </main>

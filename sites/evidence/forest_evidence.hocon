@@ -58,7 +58,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
         {
             "name": "evidence_desk",
             "function": {
-                "description": "Front agent for the Plotline Forest Evidence Peer: explains AOI satellite coverage, SHA-256 baseline hashes, and EUDR screening verdict codes.",
+                "description": "Front agent for Plotline Forest Evidence Peer: explains AOI satellite coverage, SHA-256 baseline hashes, and EUDR screening verdict codes.",
                 "parameters": {
                     "type": "object",
                     "properties": {

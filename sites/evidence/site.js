@@ -1,5 +1,5 @@
 export class AssistantMount {
-  static GREETING = "I can show AOI satellite coverage, baseline dataset hashes, and explain EUDR screening verdict codes.";
+  static GREETING = "I can inspect AOI satellite coverage, baseline dataset SHA-256 hashes, and explain EUDR screening verdict codes.";
 
   static DIALOGS = {};
 
@@ -18,15 +18,19 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+      if (status) {
+        status.textContent = needsKey
+          ? "Assistant needs your AI provider key. Add it in AI model settings below."
+          : "Assistant connected to this page.";
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
-      status.textContent = "The assistant could not load. You can still inspect the coverage metadata directly.";
+      if (status) {
+        status.textContent = "The assistant could not load. You can still inspect the AOI coverage directly.";
+      }
       console.error("Assistant startup failed", error);
       return null;
     }

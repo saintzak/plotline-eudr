@@ -1,0 +1,19 @@
+{
+  "aoi_id": "vn-dak-lak-east-01",
+  "scene_id": "S2B_48PZV_20260406_0_L2A",
+  "acquired_at": "2026-04-06T03:24:25.820Z",
+  "cloud_cover_pct": 0.043,
+  "utm_zone": 48,
+  "bbox": [
+    108.28,
+    12.6,
+    108.37025,
+    12.69
+  ],
+  "width": 722,
+  "height": 720,
+  "basemap_file": "basemap.webp",
+  "basemap_bytes": 126400,
+  "overlay": null,
+  "attribution": "Contains modified Copernicus Sentinel data 2026 (Sentinel-2 L2A, S2B_48PZV_20260406_0_L2A, 0.04% cloud)"
+}

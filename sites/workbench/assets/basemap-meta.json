@@ -1,0 +1,24 @@
+{
+  "aoi_id": "vn-dak-lak-east-01",
+  "scene_id": "S2B_48PZV_20260406_0_L2A",
+  "acquired_at": "2026-04-06T03:24:25.820Z",
+  "cloud_cover_pct": 0.043,
+  "utm_zone": 48,
+  "bbox": [
+    108.28,
+    12.6,
+    108.37025,
+    12.69
+  ],
+  "width": 1083,
+  "height": 1080,
+  "basemap_file": "dak-lak-s2-20260406.webp",
+  "basemap_bytes": 204084,
+  "overlay": {
+    "file": "dak-lak-forest-overlay.webp",
+    "width": 722,
+    "height": 720,
+    "bytes": 6462
+  },
+  "attribution": "Contains modified Copernicus Sentinel data 2026 (Sentinel-2 L2A, S2B_48PZV_20260406_0_L2A, 0.04% cloud)"
+}

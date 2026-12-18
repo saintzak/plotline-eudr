@@ -188,7 +188,11 @@ export function checkPlots(index, input, { cutoffYear = 2020, minPixels = 2 } = 
           recordPixel(row, col);
         }
       }
-    } else if (plot.rings.length && plot.rings[0].length >= 3) {
+    } else if (
+      plot.rings.length
+      && plot.rings[0].length >= 3
+      && plot.rings[0].every((pt) => Array.isArray(pt) && Number.isFinite(Number(pt[0])) && Number.isFinite(Number(pt[1])))
+    ) {
       let pMinLon = Infinity;
       let pMaxLon = -Infinity;
       let pMinLat = Infinity;
@@ -201,17 +205,19 @@ export function checkPlots(index, input, { cutoffYear = 2020, minPixels = 2 } = 
         if (pLat < pMinLat) pMinLat = pLat;
         if (pLat > pMaxLat) pMaxLat = pLat;
       }
-      const cMin = Math.max(0, Math.floor((pMinLon - lon0) / step));
-      const cMax = Math.min(w - 1, Math.floor((pMaxLon - lon0) / step));
-      const rMin = Math.max(0, Math.floor((lat0 - pMaxLat) / step));
-      const rMax = Math.min(h - 1, Math.floor((lat0 - pMinLat) / step));
+      if (pMaxLon > pMinLon && pMaxLat > pMinLat) {
+        const cMin = Math.max(0, Math.floor((pMinLon - lon0) / step));
+        const cMax = Math.min(w - 1, Math.floor((pMaxLon - lon0) / step));
+        const rMin = Math.max(0, Math.floor((lat0 - pMaxLat) / step));
+        const rMax = Math.min(h - 1, Math.floor((lat0 - pMinLat) / step));
 
-      for (let r = rMin; r <= rMax; r += 1) {
-        const pxLat = lat0 - (r + 0.5) * step;
-        for (let c = cMin; c <= cMax; c += 1) {
-          const pxLon = lon0 + (c + 0.5) * step;
-          if (pointInPolygon(pxLon, pxLat, plot.rings)) {
-            recordPixel(r, c);
+        for (let r = rMin; r <= rMax; r += 1) {
+          const pxLat = lat0 - (r + 0.5) * step;
+          for (let c = cMin; c <= cMax; c += 1) {
+            const pxLon = lon0 + (c + 0.5) * step;
+            if (pointInPolygon(pxLon, pxLat, plot.rings)) {
+              recordPixel(r, c);
+            }
           }
         }
       }
@@ -234,4 +240,27 @@ export function checkPlots(index, input, { cutoffYear = 2020, minPixels = 2 } = 
       evidenceSha256,
     };
   });
+}
+
+/**
+ * Count per-verdict totals across an array returned by checkPlots().
+ *
+ * :param results: Array returned by checkPlots().
+ * :return: Object with total and counts per verdict code.
+ */
+export function summarizeResults(results) {
+  const counts = {
+    total: 0,
+    clear: 0,
+    deforestation_risk: 0,
+    loss_not_forest_2020: 0,
+    no_coverage: 0,
+  };
+  for (const item of results || []) {
+    counts.total += 1;
+    if (Object.hasOwn(counts, item.verdict)) {
+      counts[item.verdict] += 1;
+    }
+  }
+  return counts;
 }

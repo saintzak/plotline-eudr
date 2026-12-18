@@ -104,7 +104,7 @@ export class WriteWindow {
     document.title = WriteWindow.SITE_NAME;
     WriteWindow.addStyles();
 
-    const box = WriteWindow.element("main", "");
+    const box = WriteWindow.element("main", "", "popup-shell");
     const intro = WriteWindow.element("section", "", "intro");
     intro.append(
       WriteWindow.element("h1", "Confirm EUDR Dossier Receipt"),
@@ -193,7 +193,8 @@ export class WriteWindow {
     actions.append(confirmBtn, cancelBtn);
     box.replaceChildren(intro, card, actions);
     const header = document.createElement("header");
-    header.append(WriteWindow.element("span", WriteWindow.SITE_NAME, "badge"));
+    header.className = "popup-header";
+    header.append(WriteWindow.element("span", WriteWindow.SITE_NAME, "scope-tag"));
     document.body.replaceChildren(header, box);
     confirmBtn.focus();
   }

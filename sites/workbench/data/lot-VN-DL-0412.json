@@ -7,11 +7,11 @@
   "hs_code": "0901",
   "harvest_window": "2026-11 / 2026-12",
   "target_min_kg": 18000,
-  "synthetic_notice": "Synthetic farms on real public satellite data. Deterministic screening only, not a legal determination.",
+  "synthetic_notice": "Sample Dak Lak cooperative lot (synthetic farm records on real public satellite pixels). Risk screening only, not a legal determination.",
   "cached_evidence": {
     "aoi_id": "vn-dak-lak-east-01",
     "peer_origin": "https://plotline-eudr-evidence.pages.dev",
-    "retrieved_at": "2026-12-18T09:39:30.448Z",
+    "retrieved_at": "2026-12-18T10:19:35.294Z",
     "sha256": "5bfa8654fdf2bfc978121c42481eb59956a3e349c27bd85cf5e0bae12fc47601"
   },
   "private_local_only": {
@@ -20,6 +20,7 @@
         "farmer_code": "F-01",
         "full_name": "Nguyen Van Minh (Synthetic)",
         "phone": "+84-90-000-0101",
+        "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
           "P-001",
           "P-002",
@@ -31,10 +32,131 @@
         "farmer_code": "F-02",
         "full_name": "H'Hen Nie (Synthetic)",
         "phone": "+84-90-000-0102",
+        "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
           "P-009",
           "P-017",
           "P-031"
+        ]
+      },
+      {
+        "farmer_code": "F-03",
+        "full_name": "Y Blun Eban (Synthetic)",
+        "phone": "+84-90-000-0103",
+        "farmgate_vnd_per_kg": 113800,
+        "plot_refs": [
+          "P-005",
+          "P-006",
+          "P-007",
+          "P-008"
+        ]
+      },
+      {
+        "farmer_code": "F-04",
+        "full_name": "Tran Thi Thu Ha (Synthetic)",
+        "phone": "+84-90-000-0104",
+        "farmgate_vnd_per_kg": 114500,
+        "plot_refs": [
+          "P-010",
+          "P-011",
+          "P-012",
+          "P-013"
+        ]
+      },
+      {
+        "farmer_code": "F-05",
+        "full_name": "Le Hoang Nam (Synthetic)",
+        "phone": "+84-90-000-0105",
+        "farmgate_vnd_per_kg": 112000,
+        "plot_refs": [
+          "P-014",
+          "P-015",
+          "P-016",
+          "P-018"
+        ]
+      },
+      {
+        "farmer_code": "F-06",
+        "full_name": "H'Mlo Kbuor (Synthetic)",
+        "phone": "+84-90-000-0106",
+        "farmgate_vnd_per_kg": 114500,
+        "plot_refs": [
+          "P-019",
+          "P-020",
+          "P-021",
+          "P-022"
+        ]
+      },
+      {
+        "farmer_code": "F-07",
+        "full_name": "Pham Quoc Hung (Synthetic)",
+        "phone": "+84-90-000-0107",
+        "farmgate_vnd_per_kg": 109000,
+        "plot_refs": [
+          "P-023",
+          "P-024",
+          "P-025",
+          "P-026"
+        ]
+      },
+      {
+        "farmer_code": "F-08",
+        "full_name": "Y Wun Nie (Synthetic)",
+        "phone": "+84-90-000-0108",
+        "farmgate_vnd_per_kg": 114000,
+        "plot_refs": [
+          "P-027",
+          "P-028",
+          "P-029",
+          "P-030"
+        ]
+      },
+      {
+        "farmer_code": "F-09",
+        "full_name": "Vo Thi Kim Anh (Synthetic)",
+        "phone": "+84-90-000-0109",
+        "farmgate_vnd_per_kg": 113500,
+        "plot_refs": [
+          "P-032",
+          "P-033",
+          "P-034",
+          "P-035"
+        ]
+      },
+      {
+        "farmer_code": "F-10",
+        "full_name": "Bui Thanh Tuan (Synthetic)",
+        "phone": "+84-90-000-0110",
+        "farmgate_vnd_per_kg": 111500,
+        "plot_refs": [
+          "P-036",
+          "P-037",
+          "P-038",
+          "P-039"
+        ]
+      },
+      {
+        "farmer_code": "F-11",
+        "full_name": "H'Bia Eban (Synthetic)",
+        "phone": "+84-90-000-0111",
+        "farmgate_vnd_per_kg": 114500,
+        "plot_refs": [
+          "P-040",
+          "P-041",
+          "P-042",
+          "P-043"
+        ]
+      },
+      {
+        "farmer_code": "F-12",
+        "full_name": "Do Minh Duc (Synthetic)",
+        "phone": "+84-90-000-0112",
+        "farmgate_vnd_per_kg": 114500,
+        "plot_refs": [
+          "P-044",
+          "P-045",
+          "P-046",
+          "P-047"
         ]
       }
     ],
@@ -42,17 +164,23 @@
       "grade_1": 114500,
       "grade_2": 109000
     },
-    "internal_notes": "Keep farmer names, phone numbers, and VND farmgate prices strictly inside browser memory."
+    "internal_notes": "Farmer names, phones, and VND farmgate prices stay inside browser memory and are withheld on buyer disclosure."
   },
   "plots": [
     {
       "ref": "P-001",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.282125,
+      "lat": 12.681875,
+      "lon": 108.288125,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -60,10 +188,16 @@
       "ref": "P-002",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.289125,
+      "lat": 12.681875,
+      "lon": 108.299375,
       "kg": 440,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -71,10 +205,16 @@
       "ref": "P-003",
       "area_ha": 1.65,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.296125,
+      "lat": 12.681875,
+      "lon": 108.310625,
       "kg": 390,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -82,10 +222,16 @@
       "ref": "P-004",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.303125,
+      "lat": 12.674875,
+      "lon": 108.321875,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -93,10 +239,16 @@
       "ref": "P-005",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.310125,
+      "lat": 12.681875,
+      "lon": 108.336875,
       "kg": 460,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -104,10 +256,16 @@
       "ref": "P-006",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.317125,
+      "lat": 12.681875,
+      "lon": 108.355375,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -115,10 +273,16 @@
       "ref": "P-007",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.329125,
+      "lat": 12.670625,
+      "lon": 108.292125,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -126,10 +290,16 @@
       "ref": "P-008",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.336125,
+      "lat": 12.667625,
+      "lon": 108.312625,
       "kg": 380,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -137,23 +307,35 @@
       "ref": "P-009",
       "area_ha": 2.2,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.285125,
+      "lat": 12.681875,
+      "lon": 108.327125,
       "kg": 450,
       "verdict": "loss_not_forest_2020",
+      "pixels": {
+        "total": 29,
+        "forest2020": 0,
+        "lossAfterCutoff": 6,
+        "both": 0
+      },
       "loss_years": [
-        2021
+        2025
       ],
-      "note": "Post-2020 tree-cover loss on 2020 non-forest land (shade-tree pruning / replanting)"
+      "note": "Post-2020 tree-cover loss on 2020 non-forest land (shade-tree pruning or coffee rejuvenation)"
     },
     {
       "ref": "P-010",
       "area_ha": 1.65,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.346125,
+      "lat": 12.668625,
+      "lon": 108.327875,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -161,10 +343,16 @@
       "ref": "P-011",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.353125,
+      "lat": 12.670625,
+      "lon": 108.336875,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -172,10 +360,16 @@
       "ref": "P-012",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.360125,
+      "lat": 12.670625,
+      "lon": 108.351125,
       "kg": 450,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -183,10 +377,16 @@
       "ref": "P-013",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.367125,
+      "lat": 12.670625,
+      "lon": 108.360375,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -194,10 +394,16 @@
       "ref": "P-014",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.683875,
-      "lon": 108.323125,
+      "lat": 12.652625,
+      "lon": 108.294125,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -205,10 +411,16 @@
       "ref": "P-015",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.682875,
-      "lon": 108.341125,
+      "lat": 12.657625,
+      "lon": 108.304375,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -216,10 +428,16 @@
       "ref": "P-016",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.285125,
+      "lat": 12.655625,
+      "lon": 108.316625,
       "kg": 370,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -231,22 +449,34 @@
       "lon": 108.304125,
       "kg": 480,
       "verdict": "deforestation_risk",
+      "pixels": {
+        "total": 29,
+        "forest2020": 15,
+        "lossAfterCutoff": 13,
+        "both": 6
+      },
       "loss_years": [
         2022,
         2023,
         2024,
         2025
       ],
-      "note": "2020 forest baseline with post-2020 clearing signal (real Hansen/JRC raster)"
+      "note": "Post-2020 tree-cover loss inside 2020 JRC forest baseline (requires exclusion or Art. 10-11 review)"
     },
     {
       "ref": "P-018",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.292125,
+      "lat": 12.659625,
+      "lon": 108.324875,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -254,10 +484,16 @@
       "ref": "P-019",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.299125,
+      "lat": 12.659625,
+      "lon": 108.333875,
       "kg": 440,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -265,10 +501,16 @@
       "ref": "P-020",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.306125,
+      "lat": 12.659625,
+      "lon": 108.344125,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -276,10 +518,16 @@
       "ref": "P-021",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.313125,
+      "lat": 12.659625,
+      "lon": 108.355375,
       "kg": 390,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -287,10 +535,16 @@
       "ref": "P-022",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.332125,
+      "lat": 12.646375,
+      "lon": 108.288125,
       "kg": 450,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -298,10 +552,16 @@
       "ref": "P-023",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.350125,
+      "lat": 12.647375,
+      "lon": 108.306375,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -309,10 +569,16 @@
       "ref": "P-024",
       "area_ha": 1.65,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.357125,
+      "lat": 12.646375,
+      "lon": 108.315625,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -320,10 +586,16 @@
       "ref": "P-025",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.681875,
-      "lon": 108.364125,
+      "lat": 12.648375,
+      "lon": 108.327875,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -331,10 +603,16 @@
       "ref": "P-026",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.677875,
-      "lon": 108.319125,
+      "lat": 12.648375,
+      "lon": 108.336875,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -342,10 +620,16 @@
       "ref": "P-027",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.677875,
-      "lon": 108.326125,
+      "lat": 12.648375,
+      "lon": 108.346125,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -353,10 +637,16 @@
       "ref": "P-028",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.676875,
-      "lon": 108.337125,
+      "lat": 12.648375,
+      "lon": 108.355375,
       "kg": 440,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -364,10 +654,16 @@
       "ref": "P-029",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.676875,
-      "lon": 108.344125,
+      "lat": 12.637125,
+      "lon": 108.288125,
       "kg": 390,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -375,10 +671,16 @@
       "ref": "P-030",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.282125,
+      "lat": 12.637125,
+      "lon": 108.299375,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -386,23 +688,35 @@
       "ref": "P-031",
       "area_ha": 2.2,
       "geometry_type": "point",
-      "lat": 12.687875,
-      "lon": 108.293125,
+      "lat": 12.608875,
+      "lon": 108.333125,
       "kg": 460,
       "verdict": "loss_not_forest_2020",
+      "pixels": {
+        "total": 29,
+        "forest2020": 0,
+        "lossAfterCutoff": 3,
+        "both": 0
+      },
       "loss_years": [
         2022
       ],
-      "note": "Post-2020 tree-cover loss on 2020 non-forest land (shade-tree pruning / replanting)"
+      "note": "Post-2020 tree-cover loss on 2020 non-forest land (shade-tree pruning or coffee rejuvenation)"
     },
     {
       "ref": "P-032",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.289125,
+      "lat": 12.637125,
+      "lon": 108.310625,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -410,10 +724,16 @@
       "ref": "P-033",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.296125,
+      "lat": 12.637125,
+      "lon": 108.321875,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -421,10 +741,16 @@
       "ref": "P-034",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.303125,
+      "lat": 12.637125,
+      "lon": 108.332875,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -432,10 +758,16 @@
       "ref": "P-035",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.310125,
+      "lat": 12.634125,
+      "lon": 108.344125,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -443,10 +775,16 @@
       "ref": "P-036",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.354125,
+      "lat": 12.632125,
+      "lon": 108.355375,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -454,10 +792,16 @@
       "ref": "P-037",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.361125,
+      "lat": 12.626125,
+      "lon": 108.295125,
       "kg": 440,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -465,10 +809,16 @@
       "ref": "P-038",
       "area_ha": 1.65,
       "geometry_type": "point",
-      "lat": 12.675875,
-      "lon": 108.368125,
+      "lat": 12.626125,
+      "lon": 108.304375,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -476,10 +826,16 @@
       "ref": "P-039",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.672875,
-      "lon": 108.331125,
+      "lat": 12.626125,
+      "lon": 108.315625,
       "kg": 380,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -487,10 +843,16 @@
       "ref": "P-040",
       "area_ha": 1.95,
       "geometry_type": "point",
-      "lat": 12.671875,
-      "lon": 108.322125,
+      "lat": 12.626125,
+      "lon": 108.324875,
       "kg": 430,
       "verdict": "clear",
+      "pixels": {
+        "total": 25,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -498,21 +860,35 @@
       "ref": "P-041",
       "area_ha": 2.1,
       "geometry_type": "point",
-      "lat": 12.670875,
-      "lon": 108.340125,
+      "lat": 12.626125,
+      "lon": 108.336875,
       "kg": 410,
       "verdict": "clear",
-      "loss_years": [],
+      "pixels": {
+        "total": 27,
+        "forest2020": 0,
+        "lossAfterCutoff": 1,
+        "both": 0
+      },
+      "loss_years": [
+        2024
+      ],
       "note": "Established robusta smallholder plot"
     },
     {
       "ref": "P-042",
       "area_ha": 1.2,
       "geometry_type": "point",
-      "lat": 12.670875,
+      "lat": 12.626125,
       "lon": 108.347125,
       "kg": 390,
       "verdict": "clear",
+      "pixels": {
+        "total": 17,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -520,10 +896,16 @@
       "ref": "P-043",
       "area_ha": 1.35,
       "geometry_type": "point",
-      "lat": 12.669875,
-      "lon": 108.285125,
+      "lat": 12.626125,
+      "lon": 108.362375,
       "kg": 420,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -531,10 +913,16 @@
       "ref": "P-044",
       "area_ha": 1.5,
       "geometry_type": "point",
-      "lat": 12.669875,
-      "lon": 108.364125,
+      "lat": 12.614875,
+      "lon": 108.292125,
       "kg": 400,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -542,10 +930,16 @@
       "ref": "P-045",
       "area_ha": 1.65,
       "geometry_type": "point",
-      "lat": 12.668875,
-      "lon": 108.297125,
+      "lat": 12.614875,
+      "lon": 108.301375,
       "kg": 440,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -553,10 +947,16 @@
       "ref": "P-046",
       "area_ha": 1.8,
       "geometry_type": "point",
-      "lat": 12.668875,
-      "lon": 108.354125,
+      "lat": 12.614875,
+      "lon": 108.310625,
       "kg": 410,
       "verdict": "clear",
+      "pixels": {
+        "total": 21,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
       "note": "Established robusta smallholder plot"
     },
@@ -564,13 +964,19 @@
       "ref": "P-047",
       "area_ha": 4.8,
       "geometry_type": "polygon",
-      "lat": 12.686375,
-      "lon": 108.283625,
-      "ring_json": "[[108.282605,12.685355],[108.284645,12.685355],[108.284645,12.687395],[108.282605,12.687395],[108.282605,12.685355]]",
+      "lat": 12.678875,
+      "lon": 108.346625,
+      "ring_json": "[[108.345605,12.677855],[108.347645,12.677855],[108.347645,12.679895],[108.345605,12.679895],[108.345605,12.677855]]",
       "kg": 340,
       "verdict": "clear",
+      "pixels": {
+        "total": 81,
+        "forest2020": 0,
+        "lossAfterCutoff": 0,
+        "both": 0
+      },
       "loss_years": [],
-      "note": "Cooperative block > 4 ha represented as EUDR Article 9 polygon"
+      "note": "Consolidated cooperative block > 4 ha represented as EUDR Article 9 polygon"
     }
   ]
 }

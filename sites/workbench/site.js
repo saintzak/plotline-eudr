@@ -140,6 +140,37 @@ export class AssistantMount {
     sentence.textContent = content.sentence;
     dialog.append(heading, sentence);
 
+    if (item.action === "send_dossier") {
+      const split = document.createElement("div");
+      split.className = "review-split";
+
+      const left = document.createElement("div");
+      left.className = "review-col disclosed";
+      const leftHead = document.createElement("h3");
+      leftHead.textContent = "Disclosed to Buyer (Article 9)";
+      const leftList = document.createElement("ul");
+      for (const field of ["lot_id, commodity, hs_code", "harvest_window, total_net_kg", "plots_article9_geolocation", "evidence_sha256"]) {
+        const li = document.createElement("li");
+        li.textContent = field;
+        leftList.append(li);
+      }
+      left.append(leftHead, leftList);
+
+      const right = document.createElement("div");
+      right.className = "review-col withheld";
+      const rightHead = document.createElement("h3");
+      rightHead.textContent = "Withheld Locally (Never Sent)";
+      const rightList = document.createElement("ul");
+      for (const field of ["farmer_roster & names", "national_ids_and_phones", "farmgate_prices_vnd", "internal_notes"]) {
+        const li = document.createElement("li");
+        li.textContent = field;
+        rightList.append(li);
+      }
+      right.append(rightHead, rightList);
+      split.append(left, right);
+      dialog.append(split);
+    }
+
     const exact = document.createElement("details");
     const exactLabel = document.createElement("summary");
     exactLabel.textContent = "Technical details";

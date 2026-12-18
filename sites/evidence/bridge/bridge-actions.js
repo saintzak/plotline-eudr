@@ -59,7 +59,7 @@ class EvidenceBridgeActions {
 
     actions.register({
       name: "check_plots",
-      description: "Screen smallholder coffee plots against published forest evidence locally in the caller browser bridge without uploading plot data to any server.",
+      description: "Screen plot geometries against published forest evidence locally in the caller browser bridge without uploading plot data to any server.",
       effect: "read",
       availability: "bridge",
       callerOrigins: EvidenceBridgeActions.EVERY_SITE,
@@ -98,7 +98,7 @@ class EvidenceBridgeActions {
         return { ...COVERAGE_FALLBACK, ...(await resp.json()), status: "live_raster" };
       }
     } catch {
-      // Fallback only if index is unreachable.
+      // Retain static fallback if fetch is unreachable.
     }
     return COVERAGE_FALLBACK;
   }
