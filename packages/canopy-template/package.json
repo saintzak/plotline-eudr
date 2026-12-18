@@ -1,0 +1,10 @@
+{
+  "name": "@canopy-peer/template",
+  "version": "0.1.0",
+  "description": "Turnkey static Open Agentic Web MVP 0.3 evidence peer template powered by @canopy-peer/check.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "canopy-scaffold": "./scaffold.mjs"
+  }
+}

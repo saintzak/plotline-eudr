@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "forest_evidence",
+      "front_man": "evidence_desk",
+      "aliases": [
+        "forest_evidence",
+        "evidence_desk"
+      ],
+      "url": "forest_evidence"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

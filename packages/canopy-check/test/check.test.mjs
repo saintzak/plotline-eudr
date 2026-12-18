@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkPlots } from "../index.mjs";
+import { checkPlots, loadIndex, summarizeResults } from "../index.mjs";
 
 function makeSyntheticIndex() {
   const w = 12;
@@ -18,6 +18,13 @@ function makeSyntheticIndex() {
   for (let r = 2; r <= 4; r += 1) {
     for (let c = 2; c <= 4; c += 1) {
       data[r * w + c] = 0x80 | 22;
+    }
+  }
+
+  // Forest 2020 + loss 2020 (on or before 31 Dec 2020 cutoff) at rows 0..1, cols 0..1
+  for (let r = 0; r <= 1; r += 1) {
+    for (let c = 0; c <= 1; c += 1) {
+      data[r * w + c] = 0x80 | 20;
     }
   }
 
@@ -41,11 +48,12 @@ function makeSyntheticIndex() {
   };
 }
 
-test("golden pixel bit decoding and EUDR verdict classification", () => {
+test("golden pixel bit decoding, 2020 cutoff boundary, and EUDR verdicts", () => {
   const idx = makeSyntheticIndex();
   const res = checkPlots(idx, [
     { ref: "DEF", kind: "point", area_ha: 12.0, lat: 12.6085, lon: 108.0035 },
     { ref: "NF_LOSS", kind: "point", area_ha: 12.0, lat: 12.6035, lon: 108.0085 },
+    { ref: "CUTOFF_2020", kind: "point", area_ha: 3.5, lat: 12.611, lon: 108.001 },
     { ref: "CLEAR", kind: "point", area_ha: 1.5, lat: 12.6055, lon: 108.0015 },
     { ref: "OUT", kind: "point", area_ha: 1.5, lat: 13.5, lon: 108.5 },
   ], { cutoffYear: 2020, minPixels: 2 });
@@ -60,15 +68,49 @@ test("golden pixel bit decoding and EUDR verdict classification", () => {
   assert(res[1].pixels.lossAfterCutoff >= 2);
   assert.deepEqual(res[1].lossYears, [2023]);
 
+  // 2020 loss is excluded from post-2020 (> 2020) triggering deforestation_risk
   assert.equal(res[2].verdict, "clear");
+  assert(res[2].pixels.forest2020 >= 2);
   assert.equal(res[2].pixels.lossAfterCutoff, 0);
 
-  assert.equal(res[3].verdict, "no_coverage");
-  assert.equal(res[3].pixels.total, 0);
+  assert.equal(res[3].verdict, "clear");
+  assert.equal(res[3].pixels.lossAfterCutoff, 0);
+
+  assert.equal(res[4].verdict, "no_coverage");
+  assert.equal(res[4].pixels.total, 0);
+
+  const summary = summarizeResults(res);
+  assert.deepEqual(summary, {
+    total: 5,
+    clear: 2,
+    deforestation_risk: 1,
+    loss_not_forest_2020: 1,
+    no_coverage: 1,
+  });
 });
 
-test("polygon (> 4 ha) ray casting and GeoJSON FeatureCollection support", () => {
+test("polygon (> 4 ha) ray casting with concave shape, interior hole ring, and GeoJSON", () => {
   const idx = makeSyntheticIndex();
+  // Outer ring spans cols 1..5, rows 1..5 (covering risk cluster at rows 2..4, cols 2..4)
+  // Interior hole excludes rows 2..4, cols 2..4 so risk cluster pixels are omitted!
+  const donutPolygon = [
+    [[108.001, 12.606], [108.006, 12.606], [108.006, 12.611], [108.001, 12.611], [108.001, 12.606]],
+    [[108.002, 12.607], [108.005, 12.607], [108.005, 12.610], [108.002, 12.610], [108.002, 12.607]],
+  ];
+
+  // L-shaped concave polygon curving around the north-east side without intersecting rows 2..4, cols 2..4
+  const concaveClear = [
+    [
+      [108.0002, 12.6002],
+      [108.0032, 12.6002],
+      [108.0032, 12.6018],
+      [108.0018, 12.6018],
+      [108.0018, 12.6042],
+      [108.0002, 12.6042],
+      [108.0002, 12.6002],
+    ],
+  ];
+
   const fc = {
     type: "FeatureCollection",
     features: [
@@ -82,10 +124,18 @@ test("polygon (> 4 ha) ray casting and GeoJSON FeatureCollection support", () =>
       },
       {
         type: "Feature",
-        properties: { ref: "POLY-CLEAR", area_ha: 5.1 },
+        properties: { ref: "POLY-DONUT", area_ha: 9.0 },
         geometry: {
           type: "Polygon",
-          coordinates: [[[108.0002, 12.6002], [108.0032, 12.6002], [108.0032, 12.6032], [108.0002, 12.6032], [108.0002, 12.6002]]],
+          coordinates: donutPolygon,
+        },
+      },
+      {
+        type: "Feature",
+        properties: { ref: "POLY-CONCAVE-CLEAR", area_ha: 5.1 },
+        geometry: {
+          type: "Polygon",
+          coordinates: concaveClear,
         },
       },
     ],
@@ -94,11 +144,14 @@ test("polygon (> 4 ha) ray casting and GeoJSON FeatureCollection support", () =>
   const res = checkPlots(idx, fc, { cutoffYear: 2020, minPixels: 2 });
   assert.equal(res[0].ref, "POLY-RISK");
   assert.equal(res[0].verdict, "deforestation_risk");
-  assert.equal(res[1].ref, "POLY-CLEAR");
+  assert.equal(res[1].ref, "POLY-DONUT");
   assert.equal(res[1].verdict, "clear");
+  assert.equal(res[1].pixels.both, 0);
+  assert.equal(res[2].ref, "POLY-CONCAVE-CLEAR");
+  assert.equal(res[2].verdict, "clear");
 });
 
-test("minPixels threshold and tiny-point fallback inside AOI", () => {
+test("minPixels threshold, equal-area buffer, and tiny-point single-pixel fallback", () => {
   const idx = makeSyntheticIndex();
   const singlePixel = checkPlots(idx, [
     { ref: "SINGLE", kind: "point", area_ha: 0.05, lat: 12.6105, lon: 108.0105 },
@@ -111,6 +164,54 @@ test("minPixels threshold and tiny-point fallback inside AOI", () => {
     { ref: "SINGLE", kind: "point", area_ha: 0.05, lat: 12.6105, lon: 108.0105 },
   ], { cutoffYear: 2020, minPixels: 1 });
   assert.equal(strictOne[0].verdict, "deforestation_risk");
+});
+
+test("no_coverage handles out-of-bounds, NaN coordinates, and malformed rings", () => {
+  const idx = makeSyntheticIndex();
+  const res = checkPlots(idx, [
+    { ref: "NAN-PT", kind: "point", area_ha: 1.5, lat: Number.NaN, lon: 108.005 },
+    { ref: "EMPTY-POLY", kind: "polygon", area_ha: 5.0, ring_json: "[]" },
+    { ref: "NAN-POLY", kind: "polygon", area_ha: 5.0, ring: [[[Number.NaN, 12.6], [108.002, 12.6], [108.002, 12.602]]] },
+    { ref: "OUT-POLY", kind: "polygon", area_ha: 6.0, ring_json: "[[[109.1,12.1],[109.2,12.1],[109.2,12.2],[109.1,12.1]]]" },
+  ]);
+  for (const item of res) {
+    assert.equal(item.verdict, "no_coverage", `Expected no_coverage for ${item.ref}`);
+    assert.equal(item.pixels.total, 0);
+  }
+});
+
+test("loadIndex() verifies matching SHA-256 and rejects tampered binary tiles", async () => {
+  const idx = makeSyntheticIndex();
+  const metaJson = JSON.stringify({
+    aoi_id: idx.aoi_id,
+    bin: "./aoi.bin",
+    bbox: idx.bbox,
+    grid: idx.grid,
+    sha256: idx.sha256,
+  });
+
+  const validFetch = async (url) => {
+    if (url.endsWith("index.json")) {
+      return new Response(metaJson, { status: 200 });
+    }
+    return new Response(idx.data, { status: 200 });
+  };
+  const loaded = await loadIndex("https://example.test/evidence/index.json", validFetch);
+  assert.equal(loaded.sha256, idx.sha256);
+  assert.equal(loaded.data.length, idx.data.length);
+
+  const tampered = new Uint8Array(idx.data);
+  tampered[0] ^= 0xff;
+  const tamperedFetch = async (url) => {
+    if (url.endsWith("index.json")) {
+      return new Response(metaJson, { status: 200 });
+    }
+    return new Response(tampered, { status: 200 });
+  };
+  await assert.rejects(
+    loadIndex("https://example.test/evidence/index.json", tamperedFetch),
+    /Evidence SHA-256 mismatch/,
+  );
 });
 
 test("real Dak Lak raster smoke test against 47 lot plots and out-of-bounds check", async () => {

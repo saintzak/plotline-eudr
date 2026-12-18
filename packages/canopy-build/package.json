@@ -5,7 +5,8 @@
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
-    "canopy-build": "./build.mjs"
+    "canopy-build": "./build.mjs",
+    "canopy-basemap": "./basemap.mjs"
   },
   "dependencies": {
     "geotiff": "^2.1.3"
