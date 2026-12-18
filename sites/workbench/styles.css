@@ -56,14 +56,14 @@ body {
 .shell {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 10px 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   gap: 14px;
   align-items: start;
 }
 
-.workspace { order: 1; display: grid; gap: 10px; min-width: 0; }
+.workspace { order: 1; display: grid; gap: 8px; min-width: 0; }
 
 .assistant {
   order: 2;
@@ -89,7 +89,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 8px 12px;
 }
 
 .utility-strip {
@@ -98,8 +98,8 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -167,7 +167,7 @@ body {
 }
 .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 
-.notice-details { margin-top: 6px; }
+.notice-details { margin-top: 4px; }
 .notice-details summary {
   display: none;
   font-size: 12px;
@@ -185,12 +185,12 @@ body {
 
 .banner {
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px 12px;
+  gap: 6px 10px;
   border: 1px solid;
 }
 .banner-blocked { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-ink); }
@@ -283,7 +283,7 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .card-head {
@@ -292,7 +292,7 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .card-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
 
@@ -316,7 +316,7 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
 
 .workbench-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(275px, 0.72fr);
+  grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.85fr);
   gap: 12px;
   align-items: start;
 }
@@ -327,7 +327,7 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   font-size: 12px;
 }
 
@@ -343,12 +343,13 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
 .map-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1083 / 1080;
-  max-height: clamp(540px, calc(100vh - 230px), 740px);
+  height: clamp(440px, calc(100vh - 385px), 515px);
+  display: grid;
+  place-items: center;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
-  background: #1d261e;
+  background: #141c16;
   cursor: grab;
   user-select: none;
 }
@@ -357,8 +358,10 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
 
 .map-viewport {
   position: relative;
-  width: 100%;
   height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1083 / 1080;
   transform-origin: center center;
 }
 
@@ -375,21 +378,21 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
 
 .map-legend {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 8px;
+  bottom: 8px;
   z-index: 3;
   pointer-events: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 10px;
+  gap: 3px 7px;
   margin: 0;
-  padding: 6px 9px;
+  padding: 4px 7px;
   border-radius: 7px;
   background: rgba(16, 24, 19, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #f4f7f5;
-  font-size: 11px;
-  max-width: calc(100% - 108px);
+  font-size: 10px;
+  max-width: calc(100% - 82px);
 }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .map-legend em { font-style: normal; }
@@ -411,19 +414,19 @@ button:focus-visible, input:focus-visible, .file-btn:focus-visible, a:focus-visi
 
 .map-scale {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 8px;
+  bottom: 8px;
   z-index: 3;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 6px;
   background: rgba(16, 24, 19, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
 }
 .scale-line {
@@ -706,6 +709,8 @@ body > dialog button { margin-right: 8px; margin-bottom: 6px; }
 @media (max-width: 1180px) {
   .shell { grid-template-columns: minmax(0, 1fr) 340px; }
   .workbench-grid { grid-template-columns: 1fr; }
+  .map-stage { height: auto; aspect-ratio: 1083 / 1080; }
+  .map-viewport { width: 100%; height: 100%; max-width: none; }
 }
 
 @media (max-width: 980px) {
@@ -723,7 +728,11 @@ body > dialog button { margin-right: 8px; margin-bottom: 6px; }
   .notice-details summary { display: list-item; }
   .notice-details:not([open]) .disclaimer { display: none; }
   .banner-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  #btn-rebalance { grid-column: 1 / -1; }
+  #btn-rebalance { order: 1; grid-column: 1 / -1; min-height: 44px; }
+  #btn-reverify { order: 2; }
+  #btn-send-dossier { order: 3; }
+  #btn-undo { order: 4; }
+  #btn-export-geojson { order: 5; }
   .tonnage-track { flex-basis: 100%; max-width: none; }
   .stamp { max-width: 190px; }
   .plot-grid { max-height: none; }

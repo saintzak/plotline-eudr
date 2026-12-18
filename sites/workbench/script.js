@@ -62,7 +62,7 @@ const MIXED_GEOJSON_SAMPLE = {
     {
       type: "Feature",
       properties: { ref: "GEO-04", area_ha: 1.8, kg: 410, farmer_name: "Bao Loc Highlands (Local)", price_vnd: 112000, note: "Plot located in Lam Dong outside Dak Lak AOI" },
-      geometry: { type: "Point", coordinates: [108.458313, 11.940419] },
+      geometry: { type: "Point", coordinates: [107.805412, 11.614825] },
     },
   ],
 };
@@ -899,7 +899,9 @@ class WorkbenchPage {
 
       if (calloutText) {
         const lx = Math.min(Math.max(125, cx), SVG_W - 125);
-        const ly = cy > 110 ? cy - 34 : cy + 52;
+        const ly = plot.geometry_type === "polygon"
+          ? (cy < 165 ? cy + 56 : cy - 36)
+          : (cy > 110 ? cy - 34 : cy + 52);
         const txt = svgEl("text", {
           x: lx,
           y: ly,
@@ -956,10 +958,13 @@ class WorkbenchPage {
       ? t(L, "callout_excluded")
       : t(L, `verdict_${rawKey}`);
     tip.textContent = `${plot.ref} | ${fmt.format(plot.kg)} kg | ${fmt.format(plot.area_ha)} ha | ${statusText}`;
-    const px = (svgX / SVG_W) * stage.clientWidth;
-    const py = (svgY / SVG_H) * stage.clientHeight;
-    const left = Math.max(8, Math.min(stage.clientWidth - 220, px + 14));
-    const top = Math.max(8, Math.min(stage.clientHeight - 40, py - 24));
+    const vp = document.querySelector("#map-viewport") || stage;
+    const stageRect = stage.getBoundingClientRect();
+    const vpRect = vp.getBoundingClientRect();
+    const relX = (vpRect.left - stageRect.left) + (svgX / SVG_W) * vpRect.width;
+    const relY = (vpRect.top - stageRect.top) + (svgY / SVG_H) * vpRect.height;
+    const left = Math.max(8, Math.min(stage.clientWidth - 220, relX + 14));
+    const top = Math.max(8, Math.min(stage.clientHeight - 40, relY - 24));
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
     tip.hidden = false;
@@ -1038,7 +1043,9 @@ class WorkbenchPage {
     }
 
     const farmer = this.findFarmerForPlot(plot.ref);
-    document.querySelector("#insp-farmer").textContent = farmer ? farmer.full_name : t(L, "unassigned_grower");
+    document.querySelector("#insp-farmer").textContent = farmer
+      ? (farmer.farmer_code ? t(L, "grower_fmt", { code: farmer.farmer_code }) : farmer.full_name)
+      : t(L, "unassigned_grower");
     document.querySelector("#insp-phone").textContent = farmer ? farmer.phone : "-";
     const vnd = farmer?.farmgate_vnd_per_kg || this.lot.private_local_only?.farmgate_prices_vnd_per_kg?.grade_1;
     document.querySelector("#insp-price").textContent = Number.isFinite(vnd)
@@ -1131,7 +1138,7 @@ class WorkbenchPage {
     if (metaEl) {
       metaEl.textContent = t(L, "lot_meta_fmt", {
         lot: this.lot.lot_id,
-        coop: this.lot.cooperative,
+        coop: this.lot.custom_mode ? this.lot.cooperative : t(L, "coop_default"),
         commune: this.lot.custom_mode ? t(L, "commune_custom") : t(L, "commune_default"),
       });
     }

@@ -12,11 +12,10 @@
     <div class="page-shell">
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <div class="assistant-head">
-          <h2 id="assistant-heading">Ask Forest Evidence Peer</h2>
+          <h2 id="assistant-heading" class="sr-only">Ask Forest Evidence Peer</h2>
           <span class="scope-tag">Open Agentic Web 0.3</span>
         </div>
-        <p id="assistant-desc" class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules.</p>
-        <p id="assistant-note" class="assistant-note">Model calls run only with your selected provider below. Cross-origin <code>check_plots</code> execution runs inside this origin's browser bridge frame without uploading plot data.</p>
+        <p id="assistant-desc" class="assistant-desc">Inspect AOI satellite coverage, SHA-256 baseline digests, and deterministic EUDR verdict rules. Cross-origin checks run inside this browser frame without uploads. Reference panel controls below use English.</p>
         <p id="assistant-status" role="status">Connecting assistant...</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -33,7 +32,7 @@
           <div class="utility-strip">
             <nav class="peer-nav" aria-label="Plotline agentic web origins">
               <a id="nav-workbench" class="peer-pill" href="https://plotline-eudr.pages.dev/">Workbench</a>
-              <a id="nav-evidence" class="peer-pill active" href="https://plotline-eudr-evidence.pages.dev/" aria-current="page">Evidence Peer</a>
+              <a id="nav-evidence" class="peer-pill active" href="./" aria-current="page">Evidence Peer</a>
               <a id="nav-buyer" class="peer-pill" href="https://plotline-eudr-buyer.pages.dev/">Buyer Intake</a>
             </nav>
             <div id="lang-switcher" class="lang-switch" role="group" aria-label="Language">

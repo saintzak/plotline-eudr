@@ -1,13 +1,13 @@
 {
   "operator_name": "Hanseatic Roasters GmbH (Sample EU Operator)",
   "city": "Hamburg, Germany",
-  "operator_tier": "Medium / Large EU Operator",
+  "operator_tier": "EU Coffee Importer / Operator",
   "application_date": "2026-12-30",
   "commodity": "Coffee (Robusta green beans)",
   "hs_code": "0901",
   "regulation": "Regulation (EU) 2023/1115 as amended by Regulation (EU) 2025/2650",
   "deforestation_cutoff_date": "2020-12-31",
-  "origin_country_note": "Viet Nam benchmarked low-risk under Commission Implementing Regulation (EU) 2025/1093 (22 May 2025). Under Regulation (EU) 2023/1115 Article 13, simplified due diligence still requires full Article 9 geolocation data and ceases to apply if any information points to non-compliance risk.",
+  "origin_country_note": "Viet Nam is listed as low-risk under Commission Implementing Regulation (EU) 2025/1093 (22 May 2025). Under Regulation (EU) 2023/1115 Article 13, simplified due diligence still requires full Article 9 geolocation data and may no longer apply if credible information points to non-compliance risk; full Article 10-11 assessment is then required.",
   "geolocation_rules": {
     "point_max_area_ha": 4,
     "min_decimal_places": 6,

@@ -28,13 +28,13 @@ export const STORAGE_KEY = "plotline_buyer_dossiers_v1";
 export const DEFAULT_REQUIREMENTS = {
   operator_name: "Hanseatic Roasters GmbH (Sample EU Operator)",
   city: "Hamburg, Germany",
-  operator_tier: "Medium / Large EU Operator",
+  operator_tier: "EU Coffee Importer / Operator",
   application_date: "2026-12-30",
   commodity: "Coffee (Robusta green beans)",
   hs_code: "0901",
   regulation: "Regulation (EU) 2023/1115 as amended by Regulation (EU) 2025/2650",
   deforestation_cutoff_date: "2020-12-31",
-  origin_country_note: "Viet Nam benchmarked low-risk under Commission Implementing Regulation (EU) 2025/1093 (22 May 2025). Under Regulation (EU) 2023/1115 Article 13, simplified due diligence still requires full Article 9 geolocation data and ceases to apply if any information points to non-compliance risk.",
+  origin_country_note: "Viet Nam is listed as low-risk under Commission Implementing Regulation (EU) 2025/1093 (22 May 2025). Under Regulation (EU) 2023/1115 Article 13, simplified due diligence still requires full Article 9 geolocation data and may no longer apply if credible information points to non-compliance risk; full Article 10-11 assessment is then required.",
   geolocation_rules: {
     point_max_area_ha: 4,
     min_decimal_places: 6,
@@ -167,7 +167,6 @@ export class BuyerStore {
     setText("#assistant-heading", "assistant_heading");
     setText("#assistant-tag", "assistant_tag");
     setText("#assistant-desc", "assistant_desc");
-    setText("#assistant-note", "assistant_note");
     if (this.assistantStateKey) setText("#assistant-status", this.assistantStateKey);
     setText("#hero-title", "hero_title");
     setText("#hero-meta", "hero_meta");
@@ -199,12 +198,20 @@ export class BuyerStore {
     const discList = document.querySelector("#contract-disclosed");
     const withList = document.querySelector("#contract-withheld");
 
-    if (regEl) regEl.textContent = req.regulation;
-    if (originEl) originEl.textContent = req.origin_country_note;
+    if (regEl) regEl.textContent = t(L, "req_reg_val");
+    if (originEl) originEl.textContent = t(L, "req_origin_val");
     if (discList) {
       discList.replaceChildren(...req.disclosed_fields.map((field) => {
         const li = document.createElement("li");
-        li.textContent = field;
+        const label = t(L, `field_${field}`);
+        if (label !== `field_${field}`) {
+          const code = document.createElement("code");
+          code.className = "mono key-cap";
+          code.textContent = field;
+          li.append(document.createTextNode(`${label} `), code);
+        } else {
+          li.textContent = field;
+        }
         return li;
       }));
     }
@@ -267,7 +274,7 @@ export class BuyerStore {
       head.className = "dossier-card-head";
       const h3 = document.createElement("h3");
       h3.className = "mono";
-      h3.textContent = `Receipt ${item.receipt_id} | Lot ${item.lot_id}`;
+      h3.textContent = t(L, "card_receipt_lot", { receipt: item.receipt_id, lot: item.lot_id });
       const stamp = document.createElement("span");
       stamp.className = "scope-tag mono";
       stamp.textContent = item.received_at;
@@ -275,14 +282,18 @@ export class BuyerStore {
 
       const fmt = new Intl.NumberFormat(localeFor(L));
       const meta = document.createElement("p");
-      meta.textContent = `From: ${item.caller_origin} | Weight: ${fmt.format(item.total_net_kg)} kg | Plots: ${fmt.format(item.plot_count)}`;
+      meta.textContent = t(L, "card_meta_row", {
+        origin: item.caller_origin,
+        kg: fmt.format(item.total_net_kg),
+        plots: fmt.format(item.plot_count),
+      });
       const sha = document.createElement("p");
       sha.className = "mono";
-      sha.textContent = `Evidence SHA-256: ${item.evidence_sha256}`;
+      sha.textContent = t(L, "card_sha_row", { sha: item.evidence_sha256 });
       const disc = document.createElement("p");
-      disc.textContent = `Disclosed Article 9 fields: ${item.disclosed_fields.join(", ")}`;
+      disc.textContent = t(L, "card_disclosed_row", { fields: item.disclosed_fields.join(", ") });
       const withh = document.createElement("p");
-      withh.textContent = `Withheld by sender (never received): ${item.withheld_fields.join(", ")}`;
+      withh.textContent = t(L, "card_withheld_row", { fields: item.withheld_fields.join(", ") });
 
       const proofs = document.createElement("div");
       proofs.className = "proof-row";

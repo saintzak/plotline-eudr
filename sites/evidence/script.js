@@ -350,7 +350,7 @@ class EvidenceEngine {
       if (el) el.href = withLangUrl(base, L);
     };
     setNav("#nav-workbench", "https://plotline-eudr.pages.dev/");
-    setNav("#nav-evidence", "https://plotline-eudr-evidence.pages.dev/");
+    setNav("#nav-evidence", `${window.location.origin}/`);
     setNav("#nav-buyer", "https://plotline-eudr-buyer.pages.dev/");
 
     const setText = (selector, key, vars) => {
@@ -362,7 +362,6 @@ class EvidenceEngine {
     setText("#nav-buyer", "nav_buyer");
     setText("#assistant-heading", "assistant_heading");
     setText("#assistant-desc", "assistant_desc");
-    setText("#assistant-note", "assistant_note");
     if (this.assistantStateKey) setText("#assistant-status", this.assistantStateKey);
     setText("#hero-sub", "hero_sub", { region: this.coverage.region });
     setText("#lbl-m-total", "m_total");
@@ -438,7 +437,7 @@ class EvidenceEngine {
 
     const attrEl = document.querySelector("#basemap-attribution");
     if (attrEl && this.basemapMeta?.attribution) {
-      attrEl.textContent = `${this.basemapMeta.attribution} | Screening only, not a legal determination.`;
+      attrEl.textContent = `${this.basemapMeta.attribution} | ${t(L, "basemap_attr_suffix")}`;
     }
 
     const listEl = document.querySelector("#verdict-list");
@@ -447,7 +446,9 @@ class EvidenceEngine {
         const li = document.createElement("li");
         const strong = document.createElement("strong");
         strong.textContent = `${item.code}: `;
-        li.append(strong, `${item.label}. ${item.summary}`);
+        const lbl = t(L, `v_${item.code}_label`);
+        const sum = t(L, `v_${item.code}_sum`);
+        li.append(strong, `${lbl} ${sum}`);
         return li;
       }));
     }
@@ -488,11 +489,18 @@ class EvidenceEngine {
         const b = this.index.data[row * w + col];
         const isForest = (b & 0x80) !== 0;
         const lossCode = b & 0x1F;
-        const yearTxt = lossCode > 0 ? `loss=${2000 + lossCode}` : "no loss";
-        const cls = isForest && lossCode >= 21
-          ? "deforestation_risk"
-          : (!isForest && lossCode >= 21 ? "loss_not_forest_2020" : "clear");
-        readout.textContent = `${lat}, ${lon} | forest2020=${isForest ? 1 : 0} | ${yearTxt} | ${cls}`;
+        const L = this.lang || "en";
+        const lossStr = lossCode > 0 ? t(L, "loss_year_fmt", { year: 2000 + lossCode }) : t(L, "loss_none");
+        const verdictKey = isForest && lossCode >= 21
+          ? "verdict_risk_short"
+          : (!isForest && lossCode >= 21 ? "verdict_amber_short" : "verdict_clear_short");
+        readout.textContent = t(L, "hover_readout_fmt", {
+          lat,
+          lon,
+          forest: t(L, isForest ? "forest_yes" : "forest_no"),
+          loss: lossStr,
+          verdict: t(L, verdictKey),
+        });
       });
       canvas.addEventListener("click", (ev) => {
         if (!this.index?.grid) return;
