@@ -1,0 +1,43 @@
+{
+  "aoi_id": "vn-dak-lak-east-01",
+  "region": "Dak Lak Province, Vietnam (Buon Ma Thuot East Edge)",
+  "bin": "./aoi.bin",
+  "bbox": [
+    108.28,
+    12.6,
+    108.37025,
+    12.69
+  ],
+  "grid": {
+    "lon0": 108.28,
+    "lat0": 12.69,
+    "step": 0.00025,
+    "w": 361,
+    "h": 360
+  },
+  "encoding": "uint8: bit7=forest2020_jrc_any, bits0-4=hansen_lossyear_since_2000",
+  "stats": {
+    "total_pixels": 129960,
+    "forest2020_pixels": 11519,
+    "post2020_loss_pixels": 9840,
+    "deforestation_risk_pixels": 3644,
+    "non_forest_post2020_loss_pixels": 6196
+  },
+  "sources": [
+    {
+      "id": "Hansen_GFC-2025-v1.13",
+      "layer": "lossyear_20N_100E",
+      "resolution_m": 30,
+      "license": "CC BY 4.0",
+      "attribution": "Hansen/UMD/Google/USGS/NASA (Global Forest Change 2000-2025 v1.13)"
+    },
+    {
+      "id": "JRC_GFC2020_V4",
+      "layer": "JRC_GFC2020_V4_COG",
+      "resolution_m": 10,
+      "license": "European Commission JRC Open Data",
+      "attribution": "Bourgoin et al., European Commission Joint Research Centre (JRC GFC2020 V4)"
+    }
+  ],
+  "sha256": "5bfa8654fdf2bfc978121c42481eb59956a3e349c27bd85cf5e0bae12fc47601"
+}

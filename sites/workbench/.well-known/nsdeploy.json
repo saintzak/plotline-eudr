@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lot_passport",
+      "front_man": "lot_steward",
+      "aliases": [
+        "lot_passport",
+        "lot_steward"
+      ],
+      "url": "lot_passport"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

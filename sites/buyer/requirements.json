@@ -1,0 +1,32 @@
+{
+  "operator_name": "Hanseatic Roasters GmbH (Synthetic EU Operator)",
+  "city": "Hamburg, Germany",
+  "operator_tier": "Medium / Large EU Operator",
+  "application_date": "2026-12-30",
+  "commodity": "Coffee (Robusta green beans)",
+  "hs_code": "0901",
+  "regulation": "Regulation (EU) 2023/1115 as amended by Regulation (EU) 2025/2650",
+  "deforestation_cutoff_date": "2020-12-31",
+  "origin_country_note": "Vietnam benchmarked low-risk under Implementing Regulation (EU) 2025/1093 (verify EUR-Lex annex); Article 13 simplified due diligence applies only when no risk signal points to non-compliance.",
+  "geolocation_rules": {
+    "point_max_area_ha": 4,
+    "min_decimal_places": 6,
+    "polygon_above_ha": 4
+  },
+  "disclosed_fields": [
+    "lot_id",
+    "commodity",
+    "hs_code",
+    "harvest_window",
+    "total_net_kg",
+    "plots_article9_geolocation",
+    "evidence_sha256"
+  ],
+  "withheld_private_fields": [
+    "farmer_roster",
+    "farmer_names",
+    "national_ids_and_phones",
+    "farmgate_prices_vnd",
+    "cooperative_margin_notes"
+  ]
+}

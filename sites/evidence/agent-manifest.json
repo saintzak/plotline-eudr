@@ -1,0 +1,78 @@
+{
+  "brand": "Plotline Forest Evidence Peer",
+  "networks": [
+    {
+      "name": "forest_evidence",
+      "front_man": "evidence_desk",
+      "hocon": "./forest_evidence.network.json",
+      "description": "Inspect satellite AOI coverage, baseline dataset hashes, and EUDR deforestation risk verdict explanations.",
+      "tags": [
+        "eudr",
+        "canopy-peer",
+        "geospatial",
+        "forest-evidence"
+      ],
+      "sample_queries": [
+        "What area and satellite datasets does this evidence peer cover?",
+        "Why does loss_not_forest_2020 differ from deforestation_risk?",
+        "Can this peer submit a Due Diligence Statement to EU TRACES?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local or bridge-shared read actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "forest_evidence",
+    "front_man": "evidence_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5c44"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "forest_evidence",
+        "front_man": "evidence_desk",
+        "aliases": [
+          "forest_evidence",
+          "evidence_desk"
+        ],
+        "url": "forest_evidence"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_coverage",
+      "explain_verdict"
+    ]
+  }
+}

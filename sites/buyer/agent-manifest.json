@@ -1,0 +1,77 @@
+{
+  "brand": "Hanseatic Roasters Intake Desk",
+  "networks": [
+    {
+      "name": "buyer_intake",
+      "front_man": "intake_desk",
+      "hocon": "./buyer_intake.network.json",
+      "description": "Ask about HS 0901 coffee EUDR intake rules, geolocation precision, and minimal Article 9 field scope.",
+      "tags": [
+        "eudr",
+        "coffee",
+        "eu-buyer",
+        "compliance"
+      ],
+      "sample_queries": [
+        "What EUDR geolocation rules apply to coffee plots of 4 hectares or less?",
+        "Which fields does Hanseatic Roasters require vs exclude from cooperatives?",
+        "When does Regulation (EU) 2023/1115 take effect for medium and large EU operators?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local or bridge-shared actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "buyer_intake",
+    "front_man": "intake_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1c4c7c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "buyer_intake",
+        "front_man": "intake_desk",
+        "aliases": [
+          "buyer_intake",
+          "intake_desk"
+        ],
+        "url": "buyer_intake"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_requirements"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "brand": "Plotline Lot Steward",
+  "networks": [
+    {
+      "name": "lot_passport",
+      "front_man": "lot_steward",
+      "hocon": "./lot_passport.network.json",
+      "description": "Screen coffee export lots for EUDR readiness in your browser, rebalance flagged plots, and disclose minimal Article 9 dossiers with consent.",
+      "tags": [
+        "eudr",
+        "coffee",
+        "vietnam",
+        "deforestation",
+        "provenance"
+      ],
+      "sample_queries": [
+        "Why is lot VN-DL-0412 currently blocked?",
+        "Rebalance lot VN-DL-0412 to remove flagged deforestation risk plots.",
+        "Ask the evidence peer why loss_not_forest_2020 differs from deforestation_risk.",
+        "Send the minimal dossier for lot VN-DL-0412 to the buyer."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://plotline-eudr-evidence.pages.dev",
+    "https://plotline-eudr-buyer.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the two Plotline peers in allowed_peers after visitor consent, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lot_passport",
+    "front_man": "lot_steward",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5c44"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lot_passport",
+        "front_man": "lot_steward",
+        "aliases": [
+          "lot_passport",
+          "lot_steward"
+        ],
+        "url": "lot_passport"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_lot",
+      "focus_plots",
+      "rebalance_lot",
+      "send_dossier"
+    ]
+  }
+}

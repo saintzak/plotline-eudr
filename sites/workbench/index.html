@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plotline - EUDR Coffee Lot Workbench</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Lot Steward</h2>
+        <p>Optional AI copilot using plot references only. Coordinates, farmer rosters, and prices stay inside your browser.</p>
+        <p class="assistant-note">All model calls use your selected AI provider in settings below. Peer contacts and dossier disclosures always ask you first.</p>
+        <p id="assistant-status" role="status">Connecting assistant...</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Open Agentic Web MVP 0.3 - Synthetic farms on real public satellite data</span>
+            <h1>Plotline Cooperative Workbench</h1>
+            <p id="lot-meta" class="subtitle">Loading lot VN-DL-0412...</p>
+          </div>
+          <p class="disclaimer">Risk screening against public forest layers only, not a legal determination.</p>
+        </header>
+
+        <section id="lot-status-banner" class="banner banner-blocked" role="status" aria-live="polite">
+          <div>
+            <strong id="banner-state">BLOCKED</strong>
+            <span id="banner-detail">Loading lot status...</span>
+          </div>
+          <div class="banner-actions">
+            <button id="btn-reverify" type="button" class="secondary">Re-verify with evidence peer</button>
+            <button id="btn-rebalance" type="button">Rebalance lot</button>
+            <button id="btn-undo" type="button" class="secondary" disabled>Undo</button>
+            <button id="btn-send-dossier" type="button" class="accent">Send dossier</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="plots-heading">
+          <div class="card-head">
+            <h2 id="plots-heading">Lot Plots &amp; Screening Status</h2>
+            <span id="evidence-stamp" class="stamp">Local baseline</span>
+          </div>
+          <div id="plot-grid" class="plot-grid" role="list"></div>
+        </section>
+
+        <section class="card" aria-labelledby="ledger-heading">
+          <div class="card-head">
+            <h2 id="ledger-heading">Disclosure Ledger</h2>
+            <a id="buyer-link" href="https://plotline-eudr-buyer.pages.dev/" target="_blank" rel="noopener">Open Buyer Origin</a>
+          </div>
+          <p class="muted-note">Records only what left this browser, to which origin, and which private fields were withheld.</p>
+          <div id="ledger-list" class="ledger-list"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

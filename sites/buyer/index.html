@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hanseatic Roasters EUDR Intake</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Buyer Intake Desk</h2>
+        <p>Inspect published HS 0901 coffee intake rules, geolocation thresholds, and Article 9 minimal field requirements.</p>
+        <p class="assistant-note">Model requests use your selected AI provider in the settings below. Dossier submissions from the cooperative open in this site's own confirmation window.</p>
+        <p id="assistant-status" role="status">Connecting assistant...</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <main class="content">
+        <header class="hero">
+          <span class="badge">Synthetic EU Medium/Large Operator Peer (MVP Profile 0.3)</span>
+          <h1>Hanseatic Roasters GmbH - EUDR Lot Intake</h1>
+          <p>Publishes HS 0901 coffee due-diligence requirements and receives minimal Article 9 lot dossiers via consent-gated origin bridge. Never requests farmer names or farmgate prices.</p>
+        </header>
+
+        <section class="card" aria-labelledby="req-heading">
+          <h2 id="req-heading">Published Intake Requirements (HS 0901)</h2>
+          <dl id="req-grid" class="meta-grid">
+            <dt>Regulation</dt><dd id="req-reg">Loading...</dd>
+            <dt>Effective Date</dt><dd id="req-date">2026-12-30</dd>
+            <dt>Cutoff Date</dt><dd id="req-cutoff">2020-12-31</dd>
+            <dt>Geolocation</dt><dd id="req-geo">Point (>=6 decimals) for <=4 ha; polygon >4 ha</dd>
+            <dt>Required Fields</dt><dd id="req-disclosed">-</dd>
+            <dt>Withheld by Sender</dt><dd id="req-withheld">-</dd>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="ledger-heading">
+          <div class="card-head">
+            <h2 id="ledger-heading">Received Dossiers (Browser Local)</h2>
+            <button id="clear-dossiers" type="button" class="secondary">Clear Local Intake</button>
+          </div>
+          <p class="muted-note">Records confirmed in this origin's intake window are persisted here in browser localStorage.</p>
+          <div id="dossier-list" class="dossier-list"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

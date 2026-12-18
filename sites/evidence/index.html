@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plotline Forest Evidence Peer</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Forest Evidence Peer</h2>
+        <p>Inspect Dak Lak AOI coverage, dataset versions, SHA-256 digests, and deterministic EUDR verdict codes.</p>
+        <p class="assistant-note">Model requests use your selected AI provider in the settings below. Plot geometry checks run locally inside the browser bridge without leaving your machine.</p>
+        <p id="assistant-status" role="status">Connecting assistant...</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <main class="content">
+        <header class="hero">
+          <span class="badge">Open Agentic Web Peer (MVP Profile 0.3)</span>
+          <h1>Plotline Forest Evidence Peer</h1>
+          <p>Static, browser-local satellite evidence service generated from the open-source <code>canopy-peer</code> template. Evaluates EUDR cutoff status (31 Dec 2020) against public JRC GFC2020 and Hansen Global Forest Change rasters.</p>
+        </header>
+
+        <section class="card" aria-labelledby="coverage-heading">
+          <h2 id="coverage-heading">Published AOI Coverage</h2>
+          <dl id="coverage-summary" class="meta-grid">
+            <dt>Region</dt><dd id="cov-region">Dak Lak Province, Vietnam (Buon Ma Thuot AOI)</dd>
+            <dt>Status</dt><dd id="cov-status">Loading index...</dd>
+            <dt>Baselines</dt><dd id="cov-sources">JRC GFC2020 + Hansen GFC v1.13</dd>
+            <dt>Evidence SHA-256</dt><dd id="cov-hash">Pending index</dd>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="verdicts-heading">
+          <h2 id="verdicts-heading">Verdict Code Reference</h2>
+          <ul id="verdict-list" class="verdict-list"></ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

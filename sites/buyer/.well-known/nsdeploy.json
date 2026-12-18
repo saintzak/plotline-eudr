@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "buyer_intake",
+      "front_man": "intake_desk",
+      "aliases": [
+        "buyer_intake",
+        "intake_desk"
+      ],
+      "url": "buyer_intake"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

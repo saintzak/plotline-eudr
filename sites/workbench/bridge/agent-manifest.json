@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "lot_passport"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
