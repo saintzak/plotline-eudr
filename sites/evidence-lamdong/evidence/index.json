@@ -1,0 +1,43 @@
+{
+  "aoi_id": "vn-lam-dong-01",
+  "region": "Lam Dong Province, Viet Nam (Bao Loc Highlands)",
+  "bin": "./aoi.bin",
+  "bbox": [
+    107.76,
+    11.57,
+    107.85,
+    11.66
+  ],
+  "grid": {
+    "lon0": 107.76,
+    "lat0": 11.66,
+    "step": 0.00025,
+    "w": 360,
+    "h": 360
+  },
+  "encoding": "uint8: bit7=forest2020_jrc_any, bits0-4=hansen_lossyear_since_2000",
+  "stats": {
+    "total_pixels": 129600,
+    "forest2020_pixels": 3263,
+    "post2020_loss_pixels": 1811,
+    "deforestation_risk_pixels": 421,
+    "non_forest_post2020_loss_pixels": 1390
+  },
+  "sources": [
+    {
+      "id": "Hansen_GFC-2025-v1.13",
+      "layer": "lossyear_20N_100E",
+      "resolution_m": 30,
+      "license": "CC BY 4.0",
+      "attribution": "Hansen/UMD/Google/USGS/NASA (Global Forest Change 2000-2025 v1.13)"
+    },
+    {
+      "id": "JRC_GFC2020_V4",
+      "layer": "JRC_GFC2020_V4_COG",
+      "resolution_m": 10,
+      "license": "European Commission JRC Open Data",
+      "attribution": "Bourgoin et al., European Commission Joint Research Centre (JRC GFC2020 V4)"
+    }
+  ],
+  "sha256": "d9c88b3dc4e55b1b658898494b6f5785dfd01883c92561705fe0b940954f8f00"
+}

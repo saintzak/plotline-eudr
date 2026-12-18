@@ -278,3 +278,23 @@ test("private withheld field lists align across workbench, buyer, and write-wind
     assert(forbidden.has(key), `FORBIDDEN_KEYS must be a superset containing ${key}`);
   }
 });
+
+test("second independent coffee region (Lam Dong) verifies GEO-04 outside Dak Lak AOI", async () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const dlMeta = JSON.parse(await readFile(path.join(repoRoot, "sites/evidence/evidence/index.json"), "utf8"));
+  const dlBin = new Uint8Array(await readFile(path.join(repoRoot, "sites/evidence/evidence/aoi.bin")));
+  const ldMeta = JSON.parse(await readFile(path.join(repoRoot, "sites/evidence-lamdong/evidence/index.json"), "utf8"));
+  const ldBin = new Uint8Array(await readFile(path.join(repoRoot, "sites/evidence-lamdong/evidence/aoi.bin")));
+
+  const actualLdSha = createHash("sha256").update(ldBin).digest("hex");
+  assert.equal(actualLdSha, ldMeta.sha256);
+  assert.notEqual(ldMeta.sha256, dlMeta.sha256);
+
+  const geo04 = [{ ref: "GEO-04", kind: "point", area_ha: 1.8, lat: 11.614825, lon: 107.805412 }];
+  const onDakLak = checkPlots({ ...dlMeta, data: dlBin }, geo04, { cutoffYear: 2020, minPixels: 2 });
+  assert.equal(onDakLak[0].verdict, "no_coverage");
+
+  const onLamDong = checkPlots({ ...ldMeta, data: ldBin }, geo04, { cutoffYear: 2020, minPixels: 2 });
+  assert.notEqual(onLamDong[0].verdict, "no_coverage");
+  assert(onLamDong[0].pixels.total > 0, "Expected GEO-04 to sample real pixels inside Lam Dong AOI");
+});

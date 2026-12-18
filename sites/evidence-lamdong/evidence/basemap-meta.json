@@ -1,0 +1,19 @@
+{
+  "aoi_id": "vn-lam-dong-01",
+  "scene_id": "S2B_48PZT_20261122_0_L2A",
+  "acquired_at": "2026-11-22T03:24:58.186000Z",
+  "cloud_cover_pct": 3.7388,
+  "utm_zone": 48,
+  "bbox": [
+    107.76,
+    11.57,
+    107.85,
+    11.66
+  ],
+  "width": 720,
+  "height": 720,
+  "basemap_file": "basemap.webp",
+  "basemap_bytes": 99696,
+  "overlay": null,
+  "attribution": "Contains modified Copernicus Sentinel data 2026 (Sentinel-2 L2A, S2B_48PZT_20261122_0_L2A, 3.74% cloud)"
+}
