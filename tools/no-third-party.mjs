@@ -9,6 +9,7 @@ const SITES = [
   { name: "workbench", url: "https://plotline-eudr.pages.dev", checkLangs: true },
   { name: "evidence", url: "https://plotline-eudr-evidence.pages.dev", checkLangs: false },
   { name: "buyer", url: "https://plotline-eudr-buyer.pages.dev", checkLangs: false },
+  { name: "lamdong", url: "https://plotline-eudr-lamdong.pages.dev", checkLangs: false },
 ];
 
 const LANGS = ["vi", "de", "es", "fr", "en"];

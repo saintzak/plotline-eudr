@@ -8,6 +8,7 @@ const SITES = [
   { dir: "sites/workbench", origin: "https://plotline-eudr.pages.dev" },
   { dir: "sites/evidence", origin: "https://plotline-eudr-evidence.pages.dev" },
   { dir: "sites/buyer", origin: "https://plotline-eudr-buyer.pages.dev" },
+  { dir: "sites/evidence-lamdong", origin: "https://plotline-eudr-lamdong.pages.dev" },
 ];
 
 const MAX_INSTRUCTIONS_CHARS = 5000;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -47,6 +48,7 @@ const files = [
   ...(await walk("packages")),
   ...(await walk("tools")),
   ...(await walk(".github")),
+  ...(existsSync(path.resolve("README.md")) ? [path.resolve("README.md")] : []),
 ];
 
 let findings = 0;
