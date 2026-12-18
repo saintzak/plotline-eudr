@@ -229,23 +229,23 @@ for (let i = 0; i < plots.length; i += 1) {
 }
 
 const farmerRoster = [
-  { farmer_code: "F-01", full_name: "Nguyen Van Minh (Synthetic)", phone: "+84-90-000-0101", farmgate_vnd_per_kg: 114500, plot_refs: ["P-001", "P-002", "P-003", "P-004"] },
-  { farmer_code: "F-02", full_name: "H'Hen Nie (Synthetic)", phone: "+84-90-000-0102", farmgate_vnd_per_kg: 114500, plot_refs: ["P-009", "P-017", "P-031"] },
-  { farmer_code: "F-03", full_name: "Y Blun Eban (Synthetic)", phone: "+84-90-000-0103", farmgate_vnd_per_kg: 113800, plot_refs: ["P-005", "P-006", "P-007", "P-008"] },
-  { farmer_code: "F-04", full_name: "Tran Thi Thu Ha (Synthetic)", phone: "+84-90-000-0104", farmgate_vnd_per_kg: 114500, plot_refs: ["P-010", "P-011", "P-012", "P-013"] },
-  { farmer_code: "F-05", full_name: "Le Hoang Nam (Synthetic)", phone: "+84-90-000-0105", farmgate_vnd_per_kg: 112000, plot_refs: ["P-014", "P-015", "P-016", "P-018"] },
-  { farmer_code: "F-06", full_name: "H'Mlo Kbuor (Synthetic)", phone: "+84-90-000-0106", farmgate_vnd_per_kg: 114500, plot_refs: ["P-019", "P-020", "P-021", "P-022"] },
-  { farmer_code: "F-07", full_name: "Pham Quoc Hung (Synthetic)", phone: "+84-90-000-0107", farmgate_vnd_per_kg: 109000, plot_refs: ["P-023", "P-024", "P-025", "P-026"] },
-  { farmer_code: "F-08", full_name: "Y Wun Nie (Synthetic)", phone: "+84-90-000-0108", farmgate_vnd_per_kg: 114000, plot_refs: ["P-027", "P-028", "P-029", "P-030"] },
-  { farmer_code: "F-09", full_name: "Vo Thi Kim Anh (Synthetic)", phone: "+84-90-000-0109", farmgate_vnd_per_kg: 113500, plot_refs: ["P-032", "P-033", "P-034", "P-035"] },
-  { farmer_code: "F-10", full_name: "Bui Thanh Tuan (Synthetic)", phone: "+84-90-000-0110", farmgate_vnd_per_kg: 111500, plot_refs: ["P-036", "P-037", "P-038", "P-039"] },
-  { farmer_code: "F-11", full_name: "H'Bia Eban (Synthetic)", phone: "+84-90-000-0111", farmgate_vnd_per_kg: 114500, plot_refs: ["P-040", "P-041", "P-042", "P-043"] },
-  { farmer_code: "F-12", full_name: "Do Minh Duc (Synthetic)", phone: "+84-90-000-0112", farmgate_vnd_per_kg: 114500, plot_refs: ["P-044", "P-045", "P-046", "P-047"] },
+  { farmer_code: "F-01", full_name: "Grower F-01 (Synthetic)", phone: "+84-90-000-0101", farmgate_vnd_per_kg: 114500, plot_refs: ["P-001", "P-002", "P-003", "P-004"] },
+  { farmer_code: "F-02", full_name: "Grower F-02 (Synthetic)", phone: "+84-90-000-0102", farmgate_vnd_per_kg: 114500, plot_refs: ["P-009", "P-017", "P-031"] },
+  { farmer_code: "F-03", full_name: "Grower F-03 (Synthetic)", phone: "+84-90-000-0103", farmgate_vnd_per_kg: 113800, plot_refs: ["P-005", "P-006", "P-007", "P-008"] },
+  { farmer_code: "F-04", full_name: "Grower F-04 (Synthetic)", phone: "+84-90-000-0104", farmgate_vnd_per_kg: 114500, plot_refs: ["P-010", "P-011", "P-012", "P-013"] },
+  { farmer_code: "F-05", full_name: "Grower F-05 (Synthetic)", phone: "+84-90-000-0105", farmgate_vnd_per_kg: 112000, plot_refs: ["P-014", "P-015", "P-016", "P-018"] },
+  { farmer_code: "F-06", full_name: "Grower F-06 (Synthetic)", phone: "+84-90-000-0106", farmgate_vnd_per_kg: 114500, plot_refs: ["P-019", "P-020", "P-021", "P-022"] },
+  { farmer_code: "F-07", full_name: "Grower F-07 (Synthetic)", phone: "+84-90-000-0107", farmgate_vnd_per_kg: 109000, plot_refs: ["P-023", "P-024", "P-025", "P-026"] },
+  { farmer_code: "F-08", full_name: "Grower F-08 (Synthetic)", phone: "+84-90-000-0108", farmgate_vnd_per_kg: 114000, plot_refs: ["P-027", "P-028", "P-029", "P-030"] },
+  { farmer_code: "F-09", full_name: "Grower F-09 (Synthetic)", phone: "+84-90-000-0109", farmgate_vnd_per_kg: 113500, plot_refs: ["P-032", "P-033", "P-034", "P-035"] },
+  { farmer_code: "F-10", full_name: "Grower F-10 (Synthetic)", phone: "+84-90-000-0110", farmgate_vnd_per_kg: 111500, plot_refs: ["P-036", "P-037", "P-038", "P-039"] },
+  { farmer_code: "F-11", full_name: "Grower F-11 (Synthetic)", phone: "+84-90-000-0111", farmgate_vnd_per_kg: 114500, plot_refs: ["P-040", "P-041", "P-042", "P-043"] },
+  { farmer_code: "F-12", full_name: "Grower F-12 (Synthetic)", phone: "+84-90-000-0112", farmgate_vnd_per_kg: 114500, plot_refs: ["P-044", "P-045", "P-046", "P-047"] },
 ];
 
 const lotPath = path.join(root, "sites", "workbench", "data", "lot-VN-DL-0412.json");
 const lot = JSON.parse(await readFile(lotPath, "utf8"));
-lot.commune = "East Buon Ma Thuot / Krong Pac Border (Dak Lak Two-Tier Model)";
+lot.commune = "Ea Tu, Dak Lak";
 lot.synthetic_notice = "Sample Dak Lak cooperative lot (synthetic farm records on real public satellite pixels). Risk screening only, not a legal determination.";
 lot.cached_evidence = {
   aoi_id: idx.aoi_id,

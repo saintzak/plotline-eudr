@@ -2,7 +2,7 @@
   "lot_id": "VN-DL-0412",
   "cooperative": "Ea Tu Robusta Cooperative (Synthetic)",
   "province": "Dak Lak Province",
-  "commune": "East Buon Ma Thuot / Krong Pac Border (Dak Lak Two-Tier Model)",
+  "commune": "Ea Tu, Dak Lak",
   "commodity": "Coffee (Robusta green beans)",
   "hs_code": "0901",
   "harvest_window": "2026-11 / 2026-12",
@@ -18,7 +18,7 @@
     "farmer_roster": [
       {
         "farmer_code": "F-01",
-        "full_name": "Nguyen Van Minh (Synthetic)",
+        "full_name": "Grower F-01 (Synthetic)",
         "phone": "+84-90-000-0101",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
@@ -30,7 +30,7 @@
       },
       {
         "farmer_code": "F-02",
-        "full_name": "H'Hen Nie (Synthetic)",
+        "full_name": "Grower F-02 (Synthetic)",
         "phone": "+84-90-000-0102",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
@@ -41,7 +41,7 @@
       },
       {
         "farmer_code": "F-03",
-        "full_name": "Y Blun Eban (Synthetic)",
+        "full_name": "Grower F-03 (Synthetic)",
         "phone": "+84-90-000-0103",
         "farmgate_vnd_per_kg": 113800,
         "plot_refs": [
@@ -53,7 +53,7 @@
       },
       {
         "farmer_code": "F-04",
-        "full_name": "Tran Thi Thu Ha (Synthetic)",
+        "full_name": "Grower F-04 (Synthetic)",
         "phone": "+84-90-000-0104",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
@@ -65,7 +65,7 @@
       },
       {
         "farmer_code": "F-05",
-        "full_name": "Le Hoang Nam (Synthetic)",
+        "full_name": "Grower F-05 (Synthetic)",
         "phone": "+84-90-000-0105",
         "farmgate_vnd_per_kg": 112000,
         "plot_refs": [
@@ -77,7 +77,7 @@
       },
       {
         "farmer_code": "F-06",
-        "full_name": "H'Mlo Kbuor (Synthetic)",
+        "full_name": "Grower F-06 (Synthetic)",
         "phone": "+84-90-000-0106",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
@@ -89,7 +89,7 @@
       },
       {
         "farmer_code": "F-07",
-        "full_name": "Pham Quoc Hung (Synthetic)",
+        "full_name": "Grower F-07 (Synthetic)",
         "phone": "+84-90-000-0107",
         "farmgate_vnd_per_kg": 109000,
         "plot_refs": [
@@ -101,7 +101,7 @@
       },
       {
         "farmer_code": "F-08",
-        "full_name": "Y Wun Nie (Synthetic)",
+        "full_name": "Grower F-08 (Synthetic)",
         "phone": "+84-90-000-0108",
         "farmgate_vnd_per_kg": 114000,
         "plot_refs": [
@@ -113,7 +113,7 @@
       },
       {
         "farmer_code": "F-09",
-        "full_name": "Vo Thi Kim Anh (Synthetic)",
+        "full_name": "Grower F-09 (Synthetic)",
         "phone": "+84-90-000-0109",
         "farmgate_vnd_per_kg": 113500,
         "plot_refs": [
@@ -125,7 +125,7 @@
       },
       {
         "farmer_code": "F-10",
-        "full_name": "Bui Thanh Tuan (Synthetic)",
+        "full_name": "Grower F-10 (Synthetic)",
         "phone": "+84-90-000-0110",
         "farmgate_vnd_per_kg": 111500,
         "plot_refs": [
@@ -137,7 +137,7 @@
       },
       {
         "farmer_code": "F-11",
-        "full_name": "H'Bia Eban (Synthetic)",
+        "full_name": "Grower F-11 (Synthetic)",
         "phone": "+84-90-000-0111",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [
@@ -149,7 +149,7 @@
       },
       {
         "farmer_code": "F-12",
-        "full_name": "Do Minh Duc (Synthetic)",
+        "full_name": "Grower F-12 (Synthetic)",
         "phone": "+84-90-000-0112",
         "farmgate_vnd_per_kg": 114500,
         "plot_refs": [

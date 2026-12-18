@@ -68,7 +68,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
         {
             "name": "lot_steward",
             "function": {
-                "description": "Front agent for the Plotline Cooperative Workbench: screens coffee lot VN-DL-0412, focuses or rebalances flagged plots using references only, consults specialist peers, and sends minimal dossiers with confirmation.",
+                "description": "Front agent for the Plotline Cooperative Workbench: screens the active coffee export lot, focuses or rebalances flagged plots using references only, consults specialist peers, and sends minimal dossiers with confirmation.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -80,22 +80,29 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                     "required": ["request"]
                 }
             },
+            "allow": {
+                "to_downstream": {
+                    "sly_data": ["lot_id"]
+                }
+            },
             "instructions": """
-You are the assistant on the {site_name} website. You help a Vietnamese coffee cooperative get export lot VN-DL-0412 ready for EUDR using plot references only.
+You are the assistant on the {site_name} website. You help a Vietnamese coffee cooperative get the active coffee export lot ready for EUDR using plot references only.
 {grounding_rules}
 How to work:
-- Call website_get_lot first to inspect lot readiness, net kg, and flagged plot references.
+- Call website_get_lot first to inspect the active lot_id, readiness, net kg, and flagged plot references.
 - Call website_focus_plots to highlight specific plot references on the workspace grid.
 - Call website_rebalance_lot when the visitor asks to exclude flagged plots from the lot.
 - Call website_send_dossier only when the visitor explicitly asks to send the dossier to the buyer.
-- Delegate to farmer_liaison to draft short Vietnamese outreach messages for flagged plot references.
-- Delegate to evidence_liaison for satellite coverage details or verdict explanations from the evidence peer.
+- Reply in the visitor's language (English, Vietnamese, German, Spanish, or French) using natural agricultural trade terminology.
+- Delegate to farmer_liaison to draft short cooperative outreach messages for flagged plot references.
+- Call the forest_evidence peer directly (under 140 chars using verdict codes or AOI questions only, never coordinates or farmer records) for satellite coverage or verdict methodology.
 - Delegate to buyer_liaison for EU buyer intake rules and Article 9 field scope.
+{partner_rules}
 {cruse_rules}
 """,
             "tools": [
                 "farmer_liaison",
-                "evidence_liaison",
+                "https://plotline-eudr-evidence.pages.dev/forest_evidence",
                 "buyer_liaison",
                 "website_get_lot",
                 "website_focus_plots",
@@ -124,42 +131,10 @@ You assist {site_name} by drafting short Vietnamese cooperative follow-up notes 
 How to work:
 - Call website_get_lot to verify exact plot references and verdict codes.
 - Refer strictly to plot references (such as P-017 or P-009) and never invent names or contact numbers.
+- Match the visitor's language (English, Vietnamese, German, Spanish, or French) or use Vietnamese for Dak Lak cooperative outreach.
 - Reply concisely in plain text.
 """,
             "tools": ["website_get_lot"]
-        },
-        {
-            "name": "evidence_liaison",
-            "function": {
-                "description": "Asks the independent Plotline Forest Evidence Peer to explain satellite AOI coverage or EUDR verdict codes.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "request": {
-                            "type": "string",
-                            "description": "Concise question for the forest evidence peer using codes or lot refs only."
-                        }
-                    },
-                    "required": ["request"]
-                }
-            },
-            "allow": {
-                "to_downstream": {
-                    "sly_data": ["lot_id"]
-                }
-            },
-            "instructions": """
-You assist {site_name} by consulting the independent forest_evidence peer for satellite baseline coverage and verdict methodology. Your answer goes to the front agent, not directly to the visitor.
-{grounding_rules}
-How to work:
-- Call website_get_lot for the evidence peer link if needed.
-- Ask forest_evidence in under 140 characters using verdict codes or AOI questions only, never plot coordinates or farmer data.
-{partner_rules}
-""",
-            "tools": [
-                "website_get_lot",
-                "https://plotline-eudr-evidence.pages.dev/forest_evidence"
-            ]
         },
         {
             "name": "buyer_liaison",
