@@ -1,0 +1,13 @@
+{
+  "name": "@canopy-peer/build",
+  "version": "0.1.0",
+  "description": "Crop public Hansen GFC and JRC GFC2020 COGs into compact static binary evidence tiles for Open Agentic Web peers.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "canopy-build": "./build.mjs"
+  },
+  "dependencies": {
+    "geotiff": "^2.1.3"
+  }
+}

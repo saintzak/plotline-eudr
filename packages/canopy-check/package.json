@@ -1,0 +1,8 @@
+{
+  "name": "@canopy-peer/check",
+  "version": "0.1.0",
+  "description": "Zero-dependency ESM verifier for Open Agentic Web EUDR forest evidence binary tiles.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./index.mjs"
+}
