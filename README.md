@@ -2,7 +2,7 @@
 
 **Plotline** is a browser-first federated Open Agentic Web application for EU Deforestation Regulation (EUDR) lot readiness and minimal Article 9 disclosure in Vietnamese Robusta coffee supply chains, paired with **`@canopy-peer/*`** (local workspace packages under `packages/canopy-*`, not yet published on npm), an open-source toolchain that builds a standalone, zero-server satellite evidence peer in ~32 s locally (static CDN deployment separate).
 
----
+![Plotline and canopy-peer overview](./docs/images/plotline-cover-3x2.png)
 
 ## Why This Exists
 
@@ -16,8 +16,6 @@ Even under **Commission Implementing Regulation (EU) 2025/1093**, which lists Vi
 
 Plotline keeps all farmer records, prices, and plot polygons strictly inside the visitor's browser, executing satellite convergence checks locally and transmitting only minimized Article 9 fields across an origin-isolated buyer write window.
 
----
-
 ## Live Production Sites (Open Agentic Web MVP 0.3+)
 
 | Role | Live URL | Network & Accent |
@@ -29,7 +27,19 @@ Plotline keeps all farmer records, prices, and plot polygons strictly inside the
 
 All four sites support **5 languages** (`EN`, `VI`, `DE`, `ES`, `FR`) with cross-origin `?lang=` link propagation and locale-aware number formatting, and deliver full interactive functionality even before an AI provider key is connected.
 
----
+## Interface Previews
+
+![Plotline Cooperative Workbench EN 1440x900](./docs/images/workbench-desktop-en.png)
+
+Cooperative Workbench (`https://plotline-eudr.pages.dev`): live Sentinel-2 L2A composite (`12.6900 N`), 4-cell pixel matrix (`SAMPLED / FOREST 2020 / LOSS >2020 / OVERLAP`), local-only Cooperative Record vault, and right-rail Lot Steward copilot.
+
+![German disclosure confirmation modal](./docs/images/workbench-desktop-de-dialog.png)
+
+Two-column disclosure modal (German view) separating minimal Article 9 fields sent to Hanseatic Roasters GmbH from the four withheld cooperative keys before opening the buyer confirmation popup.
+
+![Lam Dong Bao Loc standalone evidence peer](./docs/images/lamdong-desktop.png)
+
+Standalone second-region evidence peer (`https://plotline-eudr-lamdong.pages.dev`) built via `packages/canopy-*` for the Bao Loc Highlands in Lam Dong Province, kept outside the Workbench `allowed_peers` list.
 
 ## Federated Trust & Privacy Architecture
 
@@ -56,11 +66,9 @@ All four sites support **5 languages** (`EN`, `VI`, `DE`, `ES`, `FR`) with cross
 +-----------------------------------+   +-------------------------------------+
 ```
 
-- **BYOK Isolation:** The visitor's API key (Otari `otk_...` or OpenRouter `sk-or-v1-...`) is held in browser settings and sent strictly in headers to the selected model router (`https://api.otari.ai/api/v1`), never to peer sites or analytics endpoints (`0` third-party requests verified by CDP network trace).
+- **BYOK Isolation:** The visitor's API key (Otari `otk_...` or OpenRouter `sk-or-v1-...`) is held in browser settings and sent strictly in headers to the selected model router, never to peer sites or analytics endpoints (`0` third-party requests verified by CDP network trace). In `AI model settings`, visitors can use 1-click **Connect with Otari** (default router `https://api.otari.ai/api/v1` used by Stage 1 conformance), 1-click **Connect with OpenRouter** (`google/gemma-4-31b-it:free` free tier for zero-cost live testing), or any OpenAI-compatible CORS-enabled endpoint.
 - **Explicit Consent Gates:** Every partner agent call and cross-origin bridge action requires an explicit user consent card (`Allow` / `Decline`); the irreversible `send_dossier` step opens a two-column review modal (Disclosed vs Withheld) followed by the buyer's own popup confirmation window (`Escape` aborts with zero popups, zero `postMessage` calls, and zero ledger mutations).
 - **Reference Runtime Integrity:** The official `sites/*/runtime/` bundle is unmodified (`R1` passes cleanly on all 4 sites).
-
----
 
 ## Reusable Workspace Packages (`packages/canopy-*`)
 
@@ -113,8 +121,6 @@ node packages/canopy-template/scaffold.mjs `
 - **Total wall-clock build time:** `32.17s` (`16.53s + 15.10s + 0.54s`; static Cloudflare Pages deployment run separately)
 - **Output:** `129,600`-byte packed raster (`360x360`, `sha256: d9c88b3dc4e55b1b658898494b6f5785dfd01883c92561705fe0b940954f8f00`, `forest2020=3,263 px`, `risk=421 px`, `non_forest_loss=1,390 px`), Sentinel-2 scene `S2B_48PZT_20261122_0_L2A` (`3.74%` cloud), live at https://plotline-eudr-lamdong.pages.dev.
 
----
-
 ## Verification & Conformance Commands
 
 Requirements: Node.js 22+ and headless Chrome/Chromium for live browser suites.
@@ -142,15 +148,11 @@ node _upstream/conformance/check_site.mjs https://plotline-eudr-buyer.pages.dev
 node _upstream/conformance/check_site.mjs https://plotline-eudr-lamdong.pages.dev
 ```
 
----
-
 ## Prior Work & Architectural Differentiation
 
 Plotline builds alongside existing open deforestation monitoring systems rather than replacing their global datasets:
 - **FAO Open Foris Whisp & Earth Map:** Whisp establishes convergence-of-evidence analysis combining JRC forest baselines and global tree-cover loss datasets across submitted geometries. Plotline takes the convergence concept and runs it client-side inside static browser pages over compact SHA-256 verified binary tiles with zero user-row uploads.
 - **Global Forest Watch (GFW):** GFW provides rich interactive cloud analysis and deforestation alerts through hosted APIs. Plotline trades global dynamic querying for $0 static CDN hosting, deterministic browser execution of `@canopy-peer/check`, strict isolation of grower PII/VND prices, and Open Agentic Web 0.3 machine-callable peer actions with visitor consent.
-
----
 
 ## Public Data & Regulatory Sources
 
@@ -159,16 +161,12 @@ Plotline builds alongside existing open deforestation monitoring systems rather 
 - **Post-2020 Tree-Cover Loss:** Hansen / UMD / Google / USGS / NASA ([Global Forest Change 2000-2025 v1.13](https://glad.earthengine.app/view/global-forest-change), 30 m, CC BY 4.0).
 - **Optical Imagery:** Modified Copernicus Sentinel-2 L2A data (2026) queried via Element84 [Earth Search STAC](https://earth-search.aws.element84.com/v1).
 
----
-
 ## Scope & Static-Hosting Boundaries
 
 - **Deterministic Risk Screening Only:** Plotline highlights potential intersections between lot geometry, JRC GFC2020 V4 (`10 m`), and Hansen GFC 2025 v1.13 (`30 m`). It is a triage tool, not a legal determination or an official accreditation under Regulation (EU) 2023/1115.
 - **No EU TRACES API Submission:** Generating or confirming a minimal buyer dossier does not file a Due Diligence Statement to the European Commission TRACES NT registry.
 - **Static Browser-Gated Buyer Storage:** Because all peers run purely on static CDN hosting with zero backend database, confirmed buyer receipts persist inside the buyer origin's browser `localStorage` (`plotline_buyer_dossiers_v1`) rather than a centralized server database.
 - **Synthetic Farm Metadata on Public Satellites:** Coordinates in lot `VN-DL-0412` sample genuine Sentinel-2, JRC, and Hansen pixels in Dak Lak, while cooperative grower codes (`Grower F-01`..`F-12`) and VND farmgate prices are synthetic examples built to demonstrate local PII isolation.
-
----
 
 ## License
 
